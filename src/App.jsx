@@ -2,7 +2,7 @@ import {useState,useEffect} from 'react'
 import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem} from 'lucide-react'
 
 // Edit these for the real client
-const NAME='Aurum Interiors', PHONE='910000000000', PHONE_DISPLAY='+91 00000 00000'
+const NAME='Aurum Interiors', PHONE='917676808068', PHONE_DISPLAY='+91 76768 08068'
 const wa=(t='Hello, I would like a free quote.')=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`
 const img=(id,w=1200)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`
 const BACKUP=img('1600210492486-724fe5c67fb0',900)
