@@ -278,20 +278,24 @@ function HeroBlock({quote,intro,theme}){
  if(theme==='blueprint')return <header className="hero hero-cad">
   <div className="hero-cad-grid">
    <div className="hero-cad-copy">
-    <span className={`eyebrow ${e1}`}>SPEC // POP · GI-FRAMING · 2026</span>
+    <span className={`eyebrow ${e1}`}><i className="live-dot" aria-hidden="true"/>SPEC // POP · GI-FRAMING · 2026</span>
     <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
     <p className={e2}>Engineered Plaster of Paris ceilings, wall leveling, lighting coves, and commercial drop-ceiling turnkeys built for homes, offices, and industrial facilities.</p>
     {actions}
    </div>
    <div className="hero-cad-frame">
-    <div className="cad-head"><span>DRAWING NO. A-101</span><span>SCALE 1:25</span></div>
-    <img src={img('gallery-office')} alt="Commercial POP ceiling engineering" decoding="async"/>
+    <div className="cad-head"><span>DRAWING NO. A-101</span><span><i className="live-dot" aria-hidden="true"/>SCALE 1:25</span></div>
+    <div className="cad-scan-wrap">
+     <img src={img('gallery-office')} alt="Commercial POP ceiling engineering" decoding="async"/>
+     <i className="cad-laser" aria-hidden="true"/>
+    </div>
     <div className="cad-stats">{stats.map(([k,v])=><div key={k}><strong>{k}</strong><span>{v}</span></div>)}</div>
    </div>
   </div>
  </header>
 
  if(theme==='terracotta')return <header className="hero hero-arch">
+  <i className="tc-sun" aria-hidden="true"/>
   <div className="hero-arch-copy">
    <span className={`eyebrow ${e1}`}>Artisan Plaster of Paris</span>
    <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
@@ -304,7 +308,7 @@ function HeroBlock({quote,intro,theme}){
 
  if(theme==='mono')return <header className="hero hero-poster">
   <div className="hero-poster-top">
-   <span className={`eyebrow ${e1}`}>AURUM / POP / HOMES · OFFICES · INDUSTRY</span>
+   <span className={`eyebrow ${e1}`}><i className="spin-star" aria-hidden="true">✦</i> AURUM / POP / HOMES · OFFICES · INDUSTRY</span>
    <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
    <div className="hero-poster-bar">
     <p className={e2}>Plaster of Paris ceilings, moldings, wall punning, painting & lighting executed end to end.</p>
@@ -316,14 +320,21 @@ function HeroBlock({quote,intro,theme}){
    <img src={img('hero')} alt="Monochrome Plaster of Paris interior" decoding="async"/>
    {statRow}
   </div>
+  <div className="ticker ticker-rev" aria-hidden="true">
+   <div className="ticker-track">
+    {[0,1].map(k=><span key={k}>Homes ✦ Offices ✦ Showrooms ✦ Hotels ✦ Industries ✦ Custom Cast POP ✦ Fast Handover ✦ </span>)}
+   </div>
+  </div>
  </header>
 
- // Obsidian (asymmetric bottom-left) & Emerald (centered symmetrical palace)
+ // Obsidian (asymmetric bottom-left with living cove orb) & Emerald (symmetrical palace with sweeping beams)
  return <header className={`hero ${theme==='emerald'?'hero-palace':'hero-classic'}`}>
   <div className="bg" style={{backgroundImage:`url(${img(theme==='emerald'?'gallery-bedroom':'hero')})`}}/>
+  {theme==='obsidian'&&<i className="obs-orb" aria-hidden="true"/>}
+  {theme==='emerald'&&<><i className="em-beam b1" aria-hidden="true"/><i className="em-beam b2" aria-hidden="true"/></>}
   <div className="hero-copy">
    <span className={`eyebrow ${e1}`}>Plaster of Paris Specialists</span>
-   {theme==='emerald'&&<span className={`deco-rule ${e1}`} aria-hidden="true">◆</span>}
+   {theme==='emerald'&&<span className={`deco-rule ${e1}`} aria-hidden="true"><b className="deco-gem">◆</b></span>}
    <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
    <p className={e2}>Hand-crafted Plaster of Paris false ceilings, decorative moldings, smooth wall punning, painting, and cove lighting for homes, offices, showrooms, and industries.</p>
    {actions}
@@ -477,9 +488,17 @@ export default function App(){
    document.documentElement.style.setProperty('--prog',max>0?String(Math.min(1,Math.max(0,scrollY/max))):'0')
   }
   const k=e=>{if(e.key==='Escape')setMenu(false)}
-  addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k)
+  // Live pointer spotlight on cards (desktop/pointer devices only)
+  const pm=e=>{
+   const el=e.target.closest?.('figure,.sector,.step,article,.dcard')
+   if(!el)return
+   const r=el.getBoundingClientRect()
+   el.style.setProperty('--mx',`${e.clientX-r.left}px`)
+   el.style.setProperty('--my',`${e.clientY-r.top}px`)
+  }
+  addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k);addEventListener('pointermove',pm,{passive:true})
   s()
-  return()=>{removeEventListener('hashchange',h);removeEventListener('scroll',s);removeEventListener('keydown',k)}
+  return()=>{removeEventListener('hashchange',h);removeEventListener('scroll',s);removeEventListener('keydown',k);removeEventListener('pointermove',pm)}
  },[])
  useEffect(()=>{
   document.body.style.overflow=menu?'hidden':''
