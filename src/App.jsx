@@ -11,28 +11,34 @@ const Pic=({id,alt})=>
 
 const designs=[
  {id:'obsidian',name:'Obsidian Gold',badge:'Current Default',best:'Luxury Homes & Studios',tag:'Cove-Light Curtain',
-  desc:'Deep obsidian charcoal with champagne gold cove lighting, warm upward glides, and classic serif polish.',
-  motion:'Curtain: Vertical wipe · Scroll: Soft glide · Hover: Glowing cove frame · Button: Gold halo sweep',img:'hero',
+  layout:'Full-bleed hero · Asymmetric bento gallery · Classic flow',
+  desc:'Dark luxury layout with champagne gold cove lighting, bottom-left full-bleed hero, and dense masonry gallery.',
+  motion:'Wipe curtain · Soft glide scroll · Cove inset hover · Gold halo button',img:'hero',
   swatches:['#121110','#c9a45c','#d9ccb4','#ffd99a'],themeColor:'#121110'},
  {id:'ivory',name:'Ivory Gallery',badge:'Daylight Editorial',best:'Architects & Modern Villas',tag:'Double Shutter',
-  desc:'Bright limestone gallery canvas with crisp ink typography, airy editorial slide reveals, and calm floating cards.',
-  motion:'Curtain: Horizontal shutter · Scroll: Slide-in · Hover: Paper lift · Button: Underline sweep',img:'gallery-cove',
+  layout:'Centered nav · 50/50 split hero · 2-col editorial plates & list rows',
+  desc:'Bright architectural magazine structure with split hero, craft story first, captions below plates, and hairline rows.',
+  motion:'Horizontal shutter · Slide-in scroll · Paper lift hover · Curtain-fill button',img:'gallery-cove',
   swatches:['#f6f2eb','#1a1816','#9e6d3b','#e6dccb'],themeColor:'#f6f2eb'},
  {id:'blueprint',name:'Blueprint Studio',badge:'Technical CAD',best:'Offices, Builders & Industry',tag:'CAD Scanline',
-  desc:'Architectural slate navy with drafting grid lines, crisp monospace labels, corner reticles, and scan reveals.',
-  motion:'Curtain: CAD scan sweep · Scroll: Inset draw · Hover: Crosshair reticles · Button: Corner brackets',img:'gallery-office',
+  layout:'Spec-sheet hero · Process rail first · FIG. 01–08 uniform CAD grid',
+  desc:'Engineering layout with framed blueprint hero, monospace coordinates, connected timeline rail, and 2×2 matrix.',
+  motion:'Scanline wipe · Inset draw scroll · Grid reticle hover · Bracket button',img:'gallery-office',
   swatches:['#0d1824','#e4a45e','#d6e2ec','#16283c'],themeColor:'#0d1824'},
  {id:'terracotta',name:'Terracotta Courtyard',badge:'Venetian Plaster',best:'Boutiques, Cafes & Homes',tag:'Arch Iris Bloom',
-  desc:'Warm limewash sand and burnt terracotta with rounded arch geometry, organic blur-focus entries, and buoyant lifts.',
-  motion:'Curtain: Iris arch bloom · Scroll: Blur-to-sharp · Hover: Deeper arch curve · Button: Buoyant pill lift',img:'gallery-showroom',
+  layout:'Floating pill nav · Centered arch hero · Vertical arch lookbook',
+  desc:'Warm courtyard architecture with floating pill header, grand semi-circular hero window, and sculpted arch cards.',
+  motion:'Iris arch bloom · Blur-to-sharp scroll · Arch curve hover · Pill lift button',img:'gallery-showroom',
   swatches:['#efe5d8','#a45136','#281c16','#d7b59a'],themeColor:'#efe5d8'},
  {id:'emerald',name:'Emerald Atelier',badge:'Royal Deco',best:'Grand Villas & Banquet Halls',tag:'Velvet Diagonal',
-  desc:'Deep forest emerald and satin brass with Art Deco double frames, sweeping spotlights, and metallic shimmers.',
-  motion:'Curtain: Diagonal split · Scroll: Unmask rise · Hover: Brass beam sweep · Button: Metallic shimmer',img:'gallery-bedroom',
+  layout:'Symmetrical palace hero · Prestige craft first · 2-col brass frames',
+  desc:'Grand theatrical symmetry with wide-tracked Deco headings, diamond divider, brass pedestals, and spotlight sweeps.',
+  motion:'Diagonal split · Unmask scroll · Beam sweep hover · Shimmer button',img:'gallery-bedroom',
   swatches:['#0d1b16','#d4b56a','#f4efe2','#183027'],themeColor:'#0d1b16'},
  {id:'mono',name:'Monochrome Studio',badge:'Brutalist Minimal',best:'Design-Led Commercial Brands',tag:'Split Flash',
-  desc:'Stark black & white editorial sharpness with kinetic marquee ticker, skew-snap scrolls, and hard offset shadows.',
-  motion:'Curtain: Vertical slice · Scroll: Skew-snap · Hover: Color flash invert · Button: Offset shadow jump',img:'gallery-moldings',
+  layout:'Poster hero + strip photo · Kinetic ticker · Numbered table rows',
+  desc:'Stark Swiss poster architecture with giant type, live marquee divider, 01–08 indexed gallery, and thick shared borders.',
+  motion:'Vertical slice · Skew-snap scroll · Color flash hover · Offset shadow button',img:'gallery-moldings',
   swatches:['#0a0a0a','#ffffff','#9e9e9e','#1b1b1b'],themeColor:'#0a0a0a'}]
 
 const filters=['All','Homes','Offices','Commercial']
@@ -99,13 +105,16 @@ const getSavedTheme=()=>{
  }catch{return'obsidian'}
 }
 
+// Ref-backed callback prevents scroll re-renders from restarting the curtain timer
 function Intro({done,label='Plaster of Paris · Ceilings · Light',mode='boot'}){
+ const doneRef=useRef(done)
+ doneRef.current=done
  useEffect(()=>{
   const reduce=matchMedia?.('(prefers-reduced-motion: reduce)').matches
-  if(reduce){done();return}
-  const t=setTimeout(done,mode==='switch'?1050:1500)
+  if(reduce){doneRef.current();return}
+  const t=setTimeout(()=>doneRef.current(),mode==='switch'?1050:1500)
   return()=>clearTimeout(t)
- },[done,mode])
+ },[mode])
  return <div className={`intro ${mode==='switch'?'intro-switch':''}`.trim()} aria-hidden="true">
   <div className="intro-mark">
    <span className="intro-word">{NAME}</span>
@@ -124,7 +133,7 @@ function useReveal(key){
   }
   const io=new IntersectionObserver(es=>es.forEach(e=>{
    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
-  }),{threshold:.08,rootMargin:'0px 0px -28px 0px'})
+  }),{threshold:.06,rootMargin:'0px 0px -24px 0px'})
   els.forEach(e=>io.observe(e))
   return()=>io.disconnect()
  },[key])
@@ -133,13 +142,15 @@ function useReveal(key){
 function Quote({close,initialService,themeName}){
  const [f,set]=useState({name:'',space:spaceTypes[0],service:initialService||services[0][0],place:''})
  const up=k=>e=>set({...f,[k]:e.target.value})
+ const closeRef=useRef(close)
+ closeRef.current=close
  useEffect(()=>{
-  const k=e=>e.key==='Escape'&&close()
+  const k=e=>e.key==='Escape'&&closeRef.current()
   const prev=document.body.style.overflow
   document.body.style.overflow='hidden'
   addEventListener('keydown',k)
   return()=>{document.body.style.overflow=prev;removeEventListener('keydown',k)}
- },[close])
+ },[])
  return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="quote-title" onClick={close}>
   <form onClick={e=>e.stopPropagation()} onSubmit={e=>{
    e.preventDefault()
@@ -174,75 +185,163 @@ const Faq=()=><section className="faq-sec">
  <div className="faqs reveal">{faqs.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
 </section>
 
+/* Reusable sections whose layouts & order morph drastically per theme */
+const SectorsBlock=({theme})=><section id="sectors" className={`sectors-sec sec-sectors-${theme}`}>
+ <div className="head reveal"><div><span className="eyebrow">Beyond Homes</span><h2>Built for every sector</h2></div><p>From private residences to commercial floors and industrial spaces.</p></div>
+ <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal" style={{'--d':`${i*70}ms`}}>
+  <I/><div><span className="sec-idx">0{i+1}</span><h3>{t}</h3><p>{d}</p></div>
+ </div>)}</div>
+</section>
+
+const ProcessBlock=({theme})=><section id="process" className={`process-sec sec-process-${theme}`}>
+ <div className="head reveal"><div><span className="eyebrow">How We Work</span><h2>Four clean steps to handover</h2></div><p>Clear scheduling, honest pricing, and zero guesswork.</p></div>
+ <div className="steps">{process.map(([n,t,d],i)=><div key={n} className="step reveal" style={{'--d':`${i*70}ms`}}><span className="num">{n}</span><div><h3>{t}</h3><p>{d}</p></div></div>)}</div>
+</section>
+
+const CraftBlock=({theme})=><section className={`craft sec-craft-${theme}`}>
+ <div className="frame reveal"><Pic id="craft-pop" alt="Smooth Plaster of Paris ceiling finish"/></div>
+ <div className="craft-copy reveal" style={{'--d':'110ms'}}>
+  <span className="eyebrow">Why Plaster of Paris</span>
+  <h2>The finish is in the details</h2>
+  <p>Mixed cleanly from pure white gypsum powder and water, Plaster of Paris lets us sculpt razor-sharp corners, flowing curves, and mirror-smooth ceilings across residential and commercial spaces.</p>
+  <ul className="checks">{craftChecks.map(c=><li key={c}><CheckCircle2 size={18}/><span>{c}</span></li>)}</ul>
+  <div className="row">
+   <a className="btn" href="#/services">Explore all 6 services</a>
+   <a className="btn ghost-link" href="#/designs"><Palette size={17}/> Switch website style</a>
+  </div>
+ </div>
+</section>
+
+function GalleryBlock({quote,theme,cat,setCat}){
+ const shown=cat==='All'?gallery:gallery.filter(g=>g[3].includes(cat))
+ const figClass=c=>`${theme==='obsidian'&&cat==='All'?c:''} reveal`.trim()
+ return <section id="work" className={`work-sec sec-work-${theme}`}>
+  <div className="head reveal">
+   <div><span className="eyebrow">Design Gallery</span><h2>Plaster of Paris in every form</h2></div>
+   <div className="tabs" role="tablist" aria-label="Filter gallery">
+    {filters.map(f=><button key={f} type="button" role="tab" aria-selected={cat===f} className={cat===f?'tab on':'tab'} onClick={()=>setCat(f)}>{f}</button>)}
+   </div>
+  </div>
+  <div className={cat==='All'?'gallery':'gallery filtered'}>
+   {shown.map(([id,t,c,,svc,badge],i)=><figure key={`${theme}-${cat}-${t}`} className={`${figClass(c)} in`.trim()} style={{'--d':`${(i%4)*50}ms`}} onClick={()=>quote(svc)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quote(svc)}}} aria-label={`Request quote for ${t}`}>
+    <div className="fig-media">
+     <Pic id={id} alt={t}/>
+     <span className="tag">{theme==='blueprint'?`FIG.0${i+1} · ${badge}`:badge}</span>
+    </div>
+    <figcaption>
+     <span className="fig-num">0{i+1}</span>
+     <span className="fig-title">{t}</span>
+     <small>Request quote <ArrowUpRight size={14}/></small>
+    </figcaption>
+   </figure>)}
+  </div>
+ </section>
+}
+
+/* 6 genuinely distinct Hero architectures */
+function HeroBlock({quote,intro,theme}){
+ const e1=intro?'enter d1':'enter e1', e2=intro?'enter d2':'enter e2', e3=intro?'enter d3':'enter e3'
+ const actions=<div className={`row ${e3}`}>
+  <button className="btn gold" onClick={()=>quote()}>Get a Free Quote</button>
+  <button className="btn" onClick={()=>document.getElementById('work')?.scrollIntoView({behavior:'smooth'})}>Explore Our Work</button>
+ </div>
+ const statRow=<div className={`stats ${e3}`}>{stats.map(([k,v])=><div key={k}><strong>{k}</strong><span>{v}</span></div>)}</div>
+
+ if(theme==='ivory')return <header className="hero hero-split">
+  <div className="hero-split-copy">
+   <span className={`eyebrow ${e1}`}>Architectural POP Studio</span>
+   <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
+   <p className={e2}>Hand-crafted Plaster of Paris false ceilings, decorative moldings, smooth wall punning, painting, and cove lighting for homes, offices, showrooms, and industries.</p>
+   {actions}
+   {statRow}
+  </div>
+  <div className="hero-split-media"><img src={img('hero')} alt="Plaster of Paris luxury false ceiling" decoding="async"/></div>
+ </header>
+
+ if(theme==='blueprint')return <header className="hero hero-cad">
+  <div className="hero-cad-grid">
+   <div className="hero-cad-copy">
+    <span className={`eyebrow ${e1}`}>SPEC // POP · GI-FRAMING · 2026</span>
+    <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
+    <p className={e2}>Engineered Plaster of Paris ceilings, wall leveling, lighting coves, and commercial drop-ceiling turnkeys built for homes, offices, and industrial facilities.</p>
+    {actions}
+   </div>
+   <div className="hero-cad-frame">
+    <div className="cad-head"><span>DRAWING NO. A-101</span><span>SCALE 1:25</span></div>
+    <img src={img('gallery-office')} alt="Commercial POP ceiling engineering" decoding="async"/>
+    <div className="cad-stats">{stats.map(([k,v])=><div key={k}><strong>{k}</strong><span>{v}</span></div>)}</div>
+   </div>
+  </div>
+ </header>
+
+ if(theme==='terracotta')return <header className="hero hero-arch">
+  <div className="hero-arch-copy">
+   <span className={`eyebrow ${e1}`}>Artisan Plaster of Paris</span>
+   <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
+   <p className={e2}>Sculpted arches, limewash-smooth walls, tray ceilings, and warm cove lighting crafted for homes, boutiques, offices, and hospitality spaces.</p>
+   {actions}
+  </div>
+  <div className="hero-arch-media"><img src={img('gallery-showroom')} alt="Arched Plaster of Paris interior" decoding="async"/></div>
+  {statRow}
+ </header>
+
+ if(theme==='mono')return <header className="hero hero-poster">
+  <div className="hero-poster-top">
+   <span className={`eyebrow ${e1}`}>AURUM / POP / HOMES · OFFICES · INDUSTRY</span>
+   <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
+   <div className="hero-poster-bar">
+    <p className={e2}>Plaster of Paris ceilings, moldings, wall punning, painting & lighting executed end to end.</p>
+    {actions}
+   </div>
+  </div>
+  <Marquee/>
+  <div className="hero-poster-media">
+   <img src={img('hero')} alt="Monochrome Plaster of Paris interior" decoding="async"/>
+   {statRow}
+  </div>
+ </header>
+
+ // Obsidian (asymmetric bottom-left) & Emerald (centered symmetrical palace)
+ return <header className={`hero ${theme==='emerald'?'hero-palace':'hero-classic'}`}>
+  <div className="bg" style={{backgroundImage:`url(${img(theme==='emerald'?'gallery-bedroom':'hero')})`}}/>
+  <div className="hero-copy">
+   <span className={`eyebrow ${e1}`}>Plaster of Paris Specialists</span>
+   {theme==='emerald'&&<span className={`deco-rule ${e1}`} aria-hidden="true">◆</span>}
+   <h1 className={e1}>Precision POP Ceilings & Wall Designs.</h1>
+   <p className={e2}>Hand-crafted Plaster of Paris false ceilings, decorative moldings, smooth wall punning, painting, and cove lighting for homes, offices, showrooms, and industries.</p>
+   {actions}
+   {statRow}
+  </div>
+ </header>
+}
+
 function Home({quote,intro,theme}){
  const [cat,setCat]=useState('All')
- const shown=cat==='All'?gallery:gallery.filter(g=>g[3].includes(cat))
+ const gb=<GalleryBlock quote={quote} theme={theme} cat={cat} setCat={setCat}/>
+ const sb=<SectorsBlock theme={theme}/>
+ const cb=<CraftBlock theme={theme}/>
+ const pb=<ProcessBlock theme={theme}/>
+
+ // Each design renders a completely different section architecture & order!
+ const order={
+  obsidian:[sb,gb,cb,pb],
+  ivory:[cb,gb,sb,pb],
+  blueprint:[pb,gb,sb,cb],
+  terracotta:[gb,sb,cb,pb],
+  emerald:[cb,gb,sb,pb],
+  mono:[gb,sb,pb,cb]
+ }[theme]||[sb,gb,cb,pb]
+
  return <>
-  <header className="hero">
-   <div className="bg" style={{backgroundImage:`url(${img('hero')})`}}/>
-   <div className="hero-copy">
-    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Plaster of Paris Specialists</span>
-    <h1 className={intro?'enter d1':'enter e1'}>Precision POP Ceilings & Wall Designs.</h1>
-    <p className={intro?'enter d2':'enter e2'}>Hand-crafted Plaster of Paris false ceilings, decorative moldings, smooth wall punning, painting, and cove lighting for homes, offices, showrooms, and industries.</p>
-    <div className={intro?'row enter d3':'row enter e3'}>
-     <button className="btn gold" onClick={()=>quote()}>Get a Free Quote</button>
-     <button className="btn" onClick={()=>document.getElementById('work')?.scrollIntoView({behavior:'smooth'})}>Explore Our Work</button>
-    </div>
-    <div className={intro?'stats enter d3':'stats enter e3'}>
-     {stats.map(([k,v])=><div key={k}><strong>{k}</strong><span>{v}</span></div>)}
-    </div>
-   </div>
-  </header>
-
-  {theme==='mono'&&<Marquee/>}
-
-  <section id="sectors" className="sectors-sec">
-   <div className="head reveal"><div><span className="eyebrow">Beyond Homes</span><h2>Built for every sector</h2></div><p>From private residences to commercial floors and industrial spaces.</p></div>
-   <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal" style={{'--d':`${i*70}ms`}}><I/><h3>{t}</h3><p>{d}</p></div>)}</div>
-  </section>
-
-  <section id="work">
-   <div className="head reveal">
-    <div><span className="eyebrow">Design Gallery</span><h2>Plaster of Paris in every form</h2></div>
-    <div className="tabs" role="tablist" aria-label="Filter gallery">
-     {filters.map(f=><button key={f} type="button" role="tab" aria-selected={cat===f} className={cat===f?'tab on':'tab'} onClick={()=>setCat(f)}>{f}</button>)}
-    </div>
-   </div>
-   <div className={cat==='All'?'gallery':'gallery filtered'}>
-    {shown.map(([id,t,c,,svc,badge],i)=><figure key={t} className={`${cat==='All'?c:''} reveal in`.trim()} style={{'--d':`${(i%4)*50}ms`}} onClick={()=>quote(svc)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quote(svc)}}} aria-label={`Request quote for ${t}`}>
-     <Pic id={id} alt={t}/>
-     <span className="tag">{badge}</span>
-     <figcaption><span>{t}</span><small>Request quote <ArrowUpRight size={14}/></small></figcaption>
-    </figure>)}
-   </div>
-  </section>
-
-  <section className="craft">
-   <div className="frame reveal"><Pic id="craft-pop" alt="Smooth Plaster of Paris ceiling finish"/></div>
-   <div className="reveal" style={{'--d':'110ms'}}>
-    <span className="eyebrow">Why Plaster of Paris</span>
-    <h2>The finish is in the details</h2>
-    <p>Mixed cleanly from pure white gypsum powder and water, Plaster of Paris lets us sculpt razor-sharp corners, flowing curves, and mirror-smooth ceilings across residential and commercial spaces.</p>
-    <ul className="checks">{craftChecks.map(c=><li key={c}><CheckCircle2 size={18}/><span>{c}</span></li>)}</ul>
-    <div className="row">
-     <a className="btn" href="#/services">Explore all 6 services</a>
-     <a className="btn ghost-link" href="#/designs"><Palette size={17}/> Switch website style</a>
-    </div>
-   </div>
-  </section>
-
-  <section id="process" className="process-sec">
-   <div className="head reveal"><div><span className="eyebrow">How We Work</span><h2>Four clean steps to handover</h2></div><p>Clear scheduling, honest pricing, and zero guesswork.</p></div>
-   <div className="steps">{process.map(([n,t,d],i)=><div key={n} className="step reveal" style={{'--d':`${i*70}ms`}}><span className="num">{n}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
-  </section>
-
+  <HeroBlock quote={quote} intro={intro} theme={theme}/>
+  {order.map((node,i)=><div key={`${theme}-${i}`}>{node}</div>)}
   <Points/>
   <Faq/>
  </>
 }
 
-function Services({quote,intro}){return <>
- <header className="page-head">
+function Services({quote,intro,theme}){return <>
+ <header className={`page-head ${theme==='ivory'?'page-light':''}`.trim()}>
   <div className="bg" style={{backgroundImage:`url(${img('gallery-office')})`}}/>
   <div className="hero-copy">
    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Full-Scope POP Contracting</span>
@@ -250,9 +349,10 @@ function Services({quote,intro}){return <>
    <p className={intro?'enter d2':'enter e2'}>Plaster of Paris ceilings, custom moldings, wall punning, painting, and lighting for residential, office, and industrial sites.</p>
   </div>
  </header>
- <section className="services">{services.map(([t,d,id,items],i)=><article key={t} className="reveal" style={{'--d':`${(i%3)*70}ms`}}>
+ <section className={`services services-${theme}`}>{services.map(([t,d,id,items],i)=><article key={t} className="reveal" style={{'--d':`${(i%3)*70}ms`}}>
   <div className="shot"><Pic id={id} alt={t}/></div>
   <div className="info">
+   <span className="svc-idx">0{i+1}</span>
    <h2>{t}</h2>
    <p>{d}</p>
    <ul className="mini">{items.map(it=><li key={it}>{it}</li>)}</ul>
@@ -268,16 +368,16 @@ function Designs({intro,theme,applyTheme}){
   <header className="page-head designs-head">
    <div className="bg" style={{backgroundImage:`url(${img('craft-pop')})`}}/>
    <div className="hero-copy">
-    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Live Style Showcase · 6 Concepts</span>
-    <h1 className={intro?'enter d1':'enter e1'}>Choose the look that fits your brand</h1>
-    <p className={intro?'enter d2':'enter e2'}>Tap any style below to transform this entire website live—complete with custom palette, typography feel, framing geometry, and signature motion.</p>
+    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Live Architecture Showcase · 6 Websites</span>
+    <h1 className={intro?'enter d1':'enter e1'}>Six distinct layouts, styles & motions</h1>
+    <p className={intro?'enter d2':'enter e2'}>Tap any concept below to rebuild the entire site live—new hero layout, navbar, gallery grid, section order, buttons, hovers, scrolling reveals, and colors.</p>
    </div>
   </header>
 
   <section className="designs-sec">
    <div className="head reveal">
-    <div><span className="eyebrow">Interactive Concepts</span><h2>One business, six distinct directions</h2></div>
-    <p>Switch live anytime to show your client how each style feels across Home & Services.</p>
+    <div><span className="eyebrow">Interactive Concepts</span><h2>One business, six unique websites</h2></div>
+    <p>Switch live anytime to show your client how completely different each structure feels.</p>
    </div>
 
    <div className="designs-grid">
@@ -309,6 +409,7 @@ function Designs({intro,theme,applyTheme}){
         </div>
        </div>
        <p>{d.desc}</p>
+       <div className="dlayout"><Building2 size={14}/><span>{d.layout}</span></div>
        <div className="dmotion"><Sparkles size={14}/><span>{d.motion}</span></div>
        <div className="dactions">
         <button type="button" className={active?'btn gold':'btn'} onClick={()=>applyTheme(d.id,true)}>
@@ -325,10 +426,10 @@ function Designs({intro,theme,applyTheme}){
   </section>
 
   <section className="points">
-   <div className="reveal"><Palette/><h3>Live switching</h3><p>Every button transforms the full site instantly—colors, borders, accents, and transitions.</p></div>
-   <div className="reveal" style={{'--d':'70ms'}}><Sparkles/><h3>Signature motion</h3><p>Each concept carries its own animation personality, from cove-light wipes to blueprint scans.</p></div>
-   <div className="reveal" style={{'--d':'140ms'}}><Building2/><h3>Sector-matched</h3><p>Pick refined serif gold for homes, drafting slate for offices & industry, or royal emerald for villas.</p></div>
-   <div className="reveal" style={{'--d':'210ms'}}><CheckCircle2/><h3>Ready to ship</h3><p>Your chosen look is saved right in the browser and sends straight to WhatsApp with one tap.</p></div>
+   <div className="reveal"><Palette/><h3>Different structures</h3><p>Not just colors: hero layout, navbar, gallery grid, and section order transform completely.</p></div>
+   <div className="reveal" style={{'--d':'70ms'}}><Sparkles/><h3>Unique animations</h3><p>Every concept has its own curtain wipe, button hover, card effect, and scroll reveal.</p></div>
+   <div className="reveal" style={{'--d':'140ms'}}><Building2/><h3>Sector-matched</h3><p>Luxury gold for homes, CAD blueprint for offices & industry, or arch lookbook for boutiques.</p></div>
+   <div className="reveal" style={{'--d':'210ms'}}><CheckCircle2/><h3>Saved & shareable</h3><p>The chosen look stays saved in the browser and sends straight to WhatsApp with one tap.</p></div>
   </section>
  </>
 }
@@ -336,7 +437,7 @@ function Designs({intro,theme,applyTheme}){
 export default function App(){
  const [page,setPage]=useState(getPage),[menu,setMenu]=useState(false),[qSvc,setQSvc]=useState(null),[solid,setSolid]=useState(false)
  const [theme,setTheme]=useState(getSavedTheme)
- const [overlay,setOverlay]=useState({show:true,mode:'boot',label:'Plaster of Paris · Ceilings · Light'})
+ const [overlay,setOverlay]=useState({show:true,mode:'boot',label:'Plaster of Paris · Ceilings · Light',n:0})
  const first=useRef(true)
  const activeDesign=designs.find(d=>d.id===theme)||designs[0]
 
@@ -355,8 +456,8 @@ export default function App(){
   const h=()=>{first.current=false;setPage(getPage());setMenu(false);scrollTo({top:0,behavior:'instant'})}
   const s=()=>{
    setSolid(scrollY>40)
-   const h=document.documentElement.scrollHeight-innerHeight
-   document.documentElement.style.setProperty('--prog',h>0?String(Math.min(1,Math.max(0,scrollY/h))):'0')
+   const max=document.documentElement.scrollHeight-innerHeight
+   document.documentElement.style.setProperty('--prog',max>0?String(Math.min(1,Math.max(0,scrollY/max))):'0')
   }
   const k=e=>{if(e.key==='Escape')setMenu(false)}
   addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k)
@@ -371,26 +472,28 @@ export default function App(){
  const applyTheme=(id,goHome=false)=>{
   const next=designs.find(d=>d.id===id)||designs[0]
   setTheme(next.id)
-  setOverlay({show:true,mode:'switch',label:`${next.name} · ${next.tag}`})
-  if(goHome)setTimeout(()=>{if(location.hash!=='#/'){location.hash='#/'}},280)
+  setOverlay(o=>({show:true,mode:'switch',label:`${next.name} · ${next.tag}`,n:o.n+1}))
+  if(goHome)setTimeout(()=>{if(location.hash!=='#/'){location.hash='#/'}else scrollTo({top:0,behavior:'instant'})},260)
  }
  const quote=(svc='')=>setQSvc(svc)
+ const navSolid=solid||menu||page==='home'&&(theme==='ivory'||theme==='blueprint'||theme==='terracotta'||theme==='mono')
+
  return <>
   <div className="scroll-bar" aria-hidden="true"/>
-  <nav className={`${solid||menu?'solid':''} nav-in`.trim()}>
+  <nav className={`${navSolid?'solid':''} nav-in nav-${theme}`.trim()}>
    <a className="logo" href="#/" onClick={()=>setMenu(false)}>{NAME}<small>POP & INTERIORS</small></a>
    <button type="button" className="burger" onClick={()=>setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="main-nav">{menu?<X/>:<Menu/>}</button>
    <div id="main-nav" className={menu?'links open':'links'}>
-    <a className={page==='home'?'on':''} href="#/" onClick={()=>setMenu(false)}>Home</a>
-    <a className={page==='services'?'on':''} href="#/services" onClick={()=>setMenu(false)}>Services</a>
-    <a className={page==='designs'?'on':''} href="#/designs" onClick={()=>setMenu(false)}>Designs</a>
+    <a className={page==='home'?'on':''} href="#/" onClick={()=>setMenu(false)}>{theme==='blueprint'?'01 ':''}Home</a>
+    <a className={page==='services'?'on':''} href="#/services" onClick={()=>setMenu(false)}>{theme==='blueprint'?'02 ':''}Services</a>
+    <a className={page==='designs'?'on':''} href="#/designs" onClick={()=>setMenu(false)}>{theme==='blueprint'?'03 ':''}Designs</a>
     <button className="btn gold small" onClick={()=>{setMenu(false);quote()}}>Get a Quote</button>
    </div>
   </nav>
   {menu&&<div className="backdrop" aria-hidden="true" onClick={()=>setMenu(false)}/>}
   <main>
    {page==='home'&&<Home quote={quote} intro={first.current} theme={theme}/>}
-   {page==='services'&&<Services quote={quote} intro={first.current}/>}
+   {page==='services'&&<Services quote={quote} intro={first.current} theme={theme}/>}
    {page==='designs'&&<Designs intro={first.current} theme={theme} applyTheme={applyTheme}/>}
   </main>
   <section className="cta reveal">
@@ -410,7 +513,7 @@ export default function App(){
   </footer>
   {theme!=='obsidian'&&page!=='designs'&&<a className="style-chip" href="#/designs"><Palette size={15}/><span>{activeDesign.name}</span></a>}
   <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle/></a>
-  {overlay.show&&<Intro key={`${overlay.mode}-${theme}`} mode={overlay.mode} label={overlay.label} done={()=>setOverlay(o=>({...o,show:false}))}/>}
+  {overlay.show&&<Intro key={`${overlay.mode}-${theme}-${overlay.n}`} mode={overlay.mode} label={overlay.label} done={()=>setOverlay(o=>({...o,show:false}))}/>}
   {qSvc!==null&&<Quote initialService={qSvc} themeName={activeDesign.name} close={()=>setQSvc(null)}/>}
  </>
 }
