@@ -4,21 +4,21 @@ import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as Home
 // Edit these for the real client
 const NAME='Aurum Interiors', PHONE='917676808068', PHONE_DISPLAY='+91 76768 08068'
 const wa=(t='Hello Aurum Interiors, I would like a free POP site visit and quote.')=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`
-const img=(id,w=1200)=>`https://images.unsplash.com/photo-${id}?auto=format&fit=crop&w=${w}&q=80`
-const BACKUP=img('1600210492486-724fe5c67fb0',900)
-const Pic=({id,alt,sizes='(max-width:640px) 100vw, (max-width:900px) 50vw, 33vw'})=>
- <img src={img(id,960)} srcSet={`${img(id,480)} 480w, ${img(id,960)} 960w, ${img(id,1440)} 1440w`} sizes={sizes} alt={alt} loading="lazy" decoding="async" onError={e=>{e.target.onerror=null;e.target.srcset='';e.target.src=BACKUP}}/>
+const img=name=>`/images/${name}.jpg`
+const BACKUP=img('hero')
+const Pic=({id,alt})=>
+ <img src={img(id)} alt={alt} loading="lazy" decoding="async" onError={e=>{e.target.onerror=null;e.target.src=BACKUP}}/>
 
 const filters=['All','Homes','Offices','Commercial']
 const gallery=[
- ['1600607687939-ce8a6c25118c','Tray & Cove False Ceilings','wide',['Homes','Offices'],'POP False Ceilings','Homes'],
- ['1513694203232-719a280e022f','Warm Cove & Profile Lighting','tall',['Homes'],'Cove & Light Fixing','Lighting'],
- ['1618221195710-dd6b41faaea6','Living Room POP Finishing','',['Homes'],'POP False Ceilings','Homes'],
- ['1616486338812-3dadae4b4ace','POP Moldings & Feature Walls','',['Homes','Commercial'],'POP Designer & Moldings','Moldings'],
- ['1562259949-e8e7689d7828','Wall Punning & Smooth Painting','',['Homes','Offices'],'Painting & Surface Finish','Finishing'],
- ['1616137466211-f939a420be84','Layered Bedroom Ceilings','wide',['Homes'],'POP False Ceilings','Homes'],
- ['1600566753086-00f18fb6b3ea','Corporate & Reception Interiors','wide',['Offices','Commercial'],'Commercial & Industrial POP','Offices'],
- ['1600607687920-4e2a09cf159d','Open-Plan Showroom Ceilings','',['Commercial'],'Commercial & Industrial POP','Commercial']]
+ ['gallery-cove','Tray & Cove False Ceilings','wide',['Homes','Offices'],'POP False Ceilings','Homes'],
+ ['gallery-lighting','Warm Cove & Profile Lighting','tall',['Homes'],'Cove & Light Fixing','Lighting'],
+ ['gallery-living','Living Room POP Finishing','',['Homes'],'POP False Ceilings','Homes'],
+ ['gallery-moldings','POP Moldings & Feature Walls','',['Homes','Commercial'],'POP Designer & Moldings','Moldings'],
+ ['gallery-painting','Wall Punning & Smooth Painting','',['Homes','Offices'],'Painting & Surface Finish','Finishing'],
+ ['gallery-bedroom','Layered Bedroom Ceilings','wide',['Homes'],'POP False Ceilings','Homes'],
+ ['gallery-office','Corporate & Reception Interiors','wide',['Offices','Commercial'],'Commercial & Industrial POP','Offices'],
+ ['gallery-showroom','Open-Plan Showroom Ceilings','',['Commercial'],'Commercial & Industrial POP','Commercial']]
 
 const sectors=[
  [HomeIcon,'Homes & Villas','Living rooms, bedrooms, kitchens, pooja rooms, arches & fluted TV walls.'],
@@ -27,12 +27,12 @@ const sectors=[
  [Factory,'Hotels & Industries','Banquet halls, restaurants, clinics, schools & large-span commercial interiors.']]
 
 const services=[
- ['POP False Ceilings','Custom-cast Plaster of Paris ceilings built on rigid GI framing for level, crack-resistant results.','1589939705384-5185137a7f0f',['Single & multi-layer tray designs','Curved, circular & coffered ceilings','Clean AC vent & curtain pelmet recesses']],
- ['POP Designer & Moldings','Architectural Plaster of Paris detailing that turns plain rooms and halls into statement spaces.','1503387762-592deb58ef4e',['Cornices, beading & ceiling roses','3D feature walls, arches & niches','Custom site-cast patterns & logos']],
- ['Wall Punning & Styling','Seamless Plaster of Paris wall leveling and decorative styling before your final paint coat.','1615874959474-d609969a20ed',['Mirror-smooth POP wall punning','Undulation & crack correction','Minimal, modern & classic styling']],
- ['Painting & Surface Finish','Clean, even coating systems that protect POP work and deliver sharp, durable color.','1562259949-e8e7689d7828',['Alkali-resistant primer & putty prep','Matte, silk & washable emulsions','Covered floors & sharp edge taping']],
- ['Cove & Light Fixing','Integrated lighting installation planned alongside the ceiling for glare-free ambience.','1524758631624-e2822e304c36',['Warm LED strip coves & profile lights','Recessed downlights & spot tracks','Chandelier & pendant hook reinforcement']],
- ['Commercial & Industrial POP','Scalable teams equipped for large-area false ceilings, lobbies, clinics, and fast-track handovers.','1600566753086-00f18fb6b3ea',['High-speed framing & gang casting','Offices, showrooms, hospitals & halls','Schedule-committed turnkey execution']]]
+ ['POP False Ceilings','Custom-cast Plaster of Paris ceilings built on rigid GI framing for level, crack-resistant results.','service-worker',['Single & multi-layer tray designs','Curved, circular & coffered ceilings','Clean AC vent & curtain pelmet recesses']],
+ ['POP Designer & Moldings','Architectural Plaster of Paris detailing that turns plain rooms and halls into statement spaces.','service-designer',['Cornices, beading & ceiling roses','3D feature walls, arches & niches','Custom site-cast patterns & logos']],
+ ['Wall Punning & Styling','Seamless Plaster of Paris wall leveling and decorative styling before your final paint coat.','gallery-moldings',['Mirror-smooth POP wall punning','Undulation & crack correction','Minimal, modern & classic styling']],
+ ['Painting & Surface Finish','Clean, even coating systems that protect POP work and deliver sharp, durable color.','gallery-painting',['Alkali-resistant primer & putty prep','Matte, silk & washable emulsions','Covered floors & sharp edge taping']],
+ ['Cove & Light Fixing','Integrated lighting installation planned alongside the ceiling for glare-free ambience.','gallery-lighting',['Warm LED strip coves & profile lights','Recessed downlights & spot tracks','Chandelier & pendant hook reinforcement']],
+ ['Commercial & Industrial POP','Scalable teams equipped for large-area false ceilings, lobbies, clinics, and fast-track handovers.','gallery-office',['High-speed framing & gang casting','Offices, showrooms, hospitals & halls','Schedule-committed turnkey execution']]]
 
 const process=[
  ['01','Site Visit & Measurement','Free inspection of ceiling height, wiring lines, beams, and space requirements.'],
@@ -134,7 +134,7 @@ function Home({quote,intro}){
  const shown=cat==='All'?gallery:gallery.filter(g=>g[3].includes(cat))
  return <>
   <header className="hero">
-   <div className="bg" style={{backgroundImage:`url(${img('1600210492486-724fe5c67fb0',1800)})`}}/>
+   <div className="bg" style={{backgroundImage:`url(${img('hero')})`}}/>
    <div className="hero-copy">
     <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Plaster of Paris Specialists</span>
     <h1 className={intro?'enter d1':'enter e1'}>Precision POP Ceilings & Wall Designs.</h1>
@@ -163,7 +163,7 @@ function Home({quote,intro}){
    </div>
    <div className={cat==='All'?'gallery':'gallery filtered'}>
     {shown.map(([id,t,c,,svc,badge],i)=><figure key={t} className={`${cat==='All'?c:''} reveal in`.trim()} style={{'--d':`${(i%4)*50}ms`}} onClick={()=>quote(svc)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();quote(svc)}}} aria-label={`Request quote for ${t}`}>
-     <Pic id={id} alt={t} sizes={cat==='All'&&c==='wide'?'(max-width:900px) 100vw, 50vw':'(max-width:640px) 50vw, 25vw'}/>
+     <Pic id={id} alt={t}/>
      <span className="tag">{badge}</span>
      <figcaption><span>{t}</span><small>Request quote <ArrowUpRight size={14}/></small></figcaption>
     </figure>)}
@@ -171,7 +171,7 @@ function Home({quote,intro}){
   </section>
 
   <section className="craft">
-   <div className="frame reveal"><Pic id="1600210491892-03d54c0aaf87" alt="Smooth Plaster of Paris ceiling finish" sizes="(max-width:900px) 100vw, 55vw"/></div>
+   <div className="frame reveal"><Pic id="craft-pop" alt="Smooth Plaster of Paris ceiling finish"/></div>
    <div className="reveal" style={{'--d':'110ms'}}>
     <span className="eyebrow">Why Plaster of Paris</span>
     <h2>The finish is in the details</h2>
@@ -193,7 +193,7 @@ function Home({quote,intro}){
 
 function Services({quote,intro}){return <>
  <header className="page-head">
-  <div className="bg" style={{backgroundImage:`url(${img('1600607687939-ce8a6c25118c',1600)})`}}/>
+  <div className="bg" style={{backgroundImage:`url(${img('gallery-office')})`}}/>
   <div className="hero-copy">
    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Full-Scope POP Contracting</span>
    <h1 className={intro?'enter d1':'enter e1'}>One team, from bare slab to final light</h1>
@@ -201,7 +201,7 @@ function Services({quote,intro}){return <>
   </div>
  </header>
  <section className="services">{services.map(([t,d,id,items],i)=><article key={t} className="reveal" style={{'--d':`${(i%3)*70}ms`}}>
-  <div className="shot"><Pic id={id} alt={t} sizes="(max-width:640px) 100vw, (max-width:900px) 50vw, 33vw"/></div>
+  <div className="shot"><Pic id={id} alt={t}/></div>
   <div className="info">
    <h2>{t}</h2>
    <p>{d}</p>
