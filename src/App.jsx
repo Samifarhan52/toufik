@@ -128,14 +128,31 @@ function useReveal(key){
  useEffect(()=>{
   const els=[...document.querySelectorAll('.reveal')]
   if(!els.length)return
+  const show=el=>el.classList.add('in')
   if(matchMedia?.('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){
-   els.forEach(e=>e.classList.add('in'));return
+   els.forEach(show);return
   }
+  const revealVisible=()=>{
+   const h=window.innerHeight||900
+   els.forEach(el=>{
+    if(el.classList.contains('in'))return
+    const r=el.getBoundingClientRect()
+    if(r.top<h+80)show(el)
+   })
+  }
+  revealVisible()
   const io=new IntersectionObserver(es=>es.forEach(e=>{
-   if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
-  }),{threshold:.06,rootMargin:'0px 0px -24px 0px'})
-  els.forEach(e=>io.observe(e))
-  return()=>io.disconnect()
+   if(e.isIntersecting||e.boundingClientRect.top<(window.innerHeight||900)+80){
+    show(e.target);io.unobserve(e.target)
+   }
+  }),{threshold:0,rootMargin:'0px 0px 80px 0px'})
+  els.forEach(el=>{if(!el.classList.contains('in'))io.observe(el)})
+  let raf=0
+  const onScroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;revealVisible()})}
+  addEventListener('scroll',onScroll,{passive:true})
+  const t=setTimeout(revealVisible,180)
+  const fallback=setTimeout(()=>els.forEach(show),900)
+  return()=>{io.disconnect();removeEventListener('scroll',onScroll);clearTimeout(t);clearTimeout(fallback);if(raf)cancelAnimationFrame(raf)}
  },[key])
 }
 
