@@ -1,4 +1,4 @@
-import {useState,useEffect} from 'react'
+import {useState,useEffect,useRef} from 'react'
 import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem} from 'lucide-react'
 
 // Edit these for the real client
@@ -51,40 +51,73 @@ function Quote({close}){
  </div>
 }
 
-const Points=()=><section className="points">{points.map(([I,t,d])=><div key={t}><I/><h3>{t}</h3><p>{d}</p></div>)}</section>
+function Intro({done}){
+ useEffect(()=>{
+  const reduce=matchMedia?.('(prefers-reduced-motion: reduce)').matches
+  if(reduce){done();return}
+  const t=setTimeout(done,1500)
+  return()=>clearTimeout(t)
+ },[done])
+ return <div className="intro" aria-hidden="true">
+  <div className="intro-mark">
+   <span className="intro-word">{NAME}</span>
+   <i className="intro-line"/>
+   <span className="intro-sub">Ceilings · Finishing · Light</span>
+  </div>
+ </div>
+}
 
-function Home({quote}){return <>
+function useReveal(key){
+ useEffect(()=>{
+  const els=[...document.querySelectorAll('.reveal')]
+  if(!els.length)return
+  if(matchMedia?.('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window)){
+   els.forEach(e=>e.classList.add('in'));return
+  }
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+   if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
+  }),{threshold:.12,rootMargin:'0px 0px -40px 0px'})
+  els.forEach(e=>io.observe(e))
+  return()=>io.disconnect()
+ },[key])
+}
+
+const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal" style={{'--d':`${i*70}ms`}}><I/><h3>{t}</h3><p>{d}</p></div>)}</section>
+
+function Home({quote,intro}){return <>
  <header className="hero">
   <div className="bg" style={{backgroundImage:`url(${img('1600210492486-724fe5c67fb0',1800)})`}}/>
   <div className="hero-copy">
-   <h1>Transforming Spaces. Perfecting Every Detail.</h1>
-   <p>Quality POP ceilings and interior finishing for homes, offices and showrooms.</p>
-   <div className="row"><button className="btn gold" onClick={()=>document.getElementById('work')?.scrollIntoView({behavior:'smooth'})}>Explore Our Work</button>
+   <h1 className={intro?'enter d1':'enter e1'}>Transforming Spaces. Perfecting Every Detail.</h1>
+   <p className={intro?'enter d2':'enter e2'}>Quality POP ceilings and interior finishing for homes, offices and showrooms.</p>
+   <div className={intro?'row enter d3':'row enter e3'}><button className="btn gold" onClick={()=>document.getElementById('work')?.scrollIntoView({behavior:'smooth'})}>Explore Our Work</button>
    <button className="btn" onClick={quote}>Get a Free Quote</button></div>
   </div>
  </header>
- <section id="work"><div className="head"><h2>Ceilings that set the room</h2><p>Design inspiration for your next space.</p></div>
-  <div className="gallery">{gallery.map(([id,t,c])=><figure key={t} className={c}><Pic id={id} alt={t} sizes={c==='wide'?'(max-width:900px) 100vw, 50vw':'(max-width:640px) 50vw, 25vw'}/><figcaption>{t}</figcaption></figure>)}</div>
+ <section id="work"><div className="head reveal"><h2>Ceilings that set the room</h2><p>Design inspiration for your next space.</p></div>
+  <div className="gallery">{gallery.map(([id,t,c],i)=><figure key={t} className={`${c} reveal`.trim()} style={{'--d':`${(i%4)*70}ms`}}><Pic id={id} alt={t} sizes={c==='wide'?'(max-width:900px) 100vw, 50vw':'(max-width:640px) 50vw, 25vw'}/><figcaption>{t}</figcaption></figure>)}</div>
  </section>
- <section className="craft"><div className="frame"><Pic id="1600210491892-03d54c0aaf87" alt="Finished interior" sizes="(max-width:900px) 100vw, 55vw"/></div>
-  <div><h2>The finish is in the details</h2><p>Level surfaces, crisp edges, even light and a clean site when we leave.</p><a className="btn" href="#/services">View our services</a></div>
+ <section className="craft"><div className="frame reveal"><Pic id="1600210491892-03d54c0aaf87" alt="Finished interior" sizes="(max-width:900px) 100vw, 55vw"/></div>
+  <div className="reveal" style={{'--d':'110ms'}}><h2>The finish is in the details</h2><p>Level surfaces, crisp edges, even light and a clean site when we leave.</p><a className="btn" href="#/services">View our services</a></div>
  </section>
  <Points/>
 </>}
 
-function Services({quote}){return <>
+function Services({quote,intro}){return <>
  <header className="page-head"><div className="bg" style={{backgroundImage:`url(${img('1600607687939-ce8a6c25118c',1600)})`}}/>
-  <div className="hero-copy"><h1>One team, from ceiling to final coat</h1><p>POP, painting and lighting, handled together.</p></div></header>
- <section className="services">{services.map(([t,d,id])=><article key={t}><div className="shot"><Pic id={id} alt={t} sizes="(max-width:640px) 100vw, (max-width:900px) 50vw, 33vw"/></div>
+  <div className="hero-copy"><h1 className={intro?'enter d1':'enter e1'}>One team, from ceiling to final coat</h1><p className={intro?'enter d2':'enter e2'}>POP, painting and lighting, handled together.</p></div></header>
+ <section className="services">{services.map(([t,d,id],i)=><article key={t} className="reveal" style={{'--d':`${(i%3)*80}ms`}}><div className="shot"><Pic id={id} alt={t} sizes="(max-width:640px) 100vw, (max-width:900px) 50vw, 33vw"/></div>
   <div className="info"><h2>{t}</h2><p>{d}</p><button className="link" onClick={quote}>Ask for a quote</button></div></article>)}</section>
  <Points/>
 </>}
 
 export default function App(){
  const get=()=>location.hash==='#/services'?'services':'home'
- const [page,setPage]=useState(get),[menu,setMenu]=useState(false),[q,setQ]=useState(false),[solid,setSolid]=useState(false)
+ const [page,setPage]=useState(get),[menu,setMenu]=useState(false),[q,setQ]=useState(false),[solid,setSolid]=useState(false),[intro,setIntro]=useState(true)
+ const first=useRef(true)
+ useReveal(page)
  useEffect(()=>{
-  const h=()=>{setPage(get());setMenu(false);scrollTo({top:0,behavior:'instant'})}
+  const h=()=>{first.current=false;setPage(get());setMenu(false);scrollTo({top:0,behavior:'instant'})}
   const s=()=>setSolid(scrollY>40)
   const k=e=>{if(e.key==='Escape')setMenu(false)}
   addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k)
@@ -97,17 +130,18 @@ export default function App(){
  },[menu])
  const quote=()=>setQ(true)
  return <>
-  <nav className={solid||menu?'solid':''}><a className="logo" href="#/" onClick={()=>setMenu(false)}>{NAME}</a>
+  <nav className={`${solid||menu?'solid':''} nav-in`.trim()}><a className="logo" href="#/" onClick={()=>setMenu(false)}>{NAME}</a>
    <button type="button" className="burger" onClick={()=>setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="main-nav">{menu?<X/>:<Menu/>}</button>
    <div id="main-nav" className={menu?'links open':'links'}><a className={page==='home'?'on':''} href="#/" onClick={()=>setMenu(false)}>Home</a><a className={page==='services'?'on':''} href="#/services" onClick={()=>setMenu(false)}>Services</a>
     <button className="btn gold small" onClick={()=>{setMenu(false);quote()}}>Get a Quote</button></div></nav>
   {menu&&<div className="backdrop" aria-hidden="true" onClick={()=>setMenu(false)}/>}
-  <main>{page==='home'?<Home quote={quote}/>:<Services quote={quote}/>}</main>
-  <section className="cta"><h2>Ready to lift your ceiling?</h2><p>Tell us about your space and we’ll talk it through.</p><button className="btn gold" onClick={quote}>Get a Free Quote</button></section>
+  <main>{page==='home'?<Home quote={quote} intro={first.current}/>:<Services quote={quote} intro={first.current}/>}</main>
+  <section className="cta reveal"><h2>Ready to lift your ceiling?</h2><p>Tell us about your space and we’ll talk it through.</p><button className="btn gold" onClick={quote}>Get a Free Quote</button></section>
   <footer><div><span className="logo">{NAME}</span><p>POP ceilings, painting and lighting.</p></div>
    <div><a href="#/">Home</a><a href="#/services">Services</a></div>
    <div><a className="tel" href={wa()} target="_blank" rel="noreferrer"><Phone size={16}/> {PHONE_DISPLAY}</a><small>© {new Date().getFullYear()} {NAME}</small></div></footer>
   <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle/></a>
+  {intro&&<Intro done={()=>setIntro(false)}/>}
   {q&&<Quote close={()=>setQ(false)}/>}
  </>
 }
