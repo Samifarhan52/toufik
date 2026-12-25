@@ -10,29 +10,29 @@ const Pic=({id,alt})=>
  <img src={img(id)} alt={alt} loading="lazy" decoding="async" onError={e=>{e.target.onerror=null;e.target.src=BACKUP}}/>
 
 const designs=[
- {id:'obsidian',name:'Obsidian Gold',badge:'Current Default',best:'Luxury Homes & Studios',tag:'Warm Cove-Light Curtain',
-  desc:'Deep obsidian charcoal paired with champagne gold hairlines and classic Marcellus serif typography.',
-  motion:'Cove-light hairline curtain & warm glow',img:'hero',
+ {id:'obsidian',name:'Obsidian Gold',badge:'Current Default',best:'Luxury Homes & Studios',tag:'Cove-Light Curtain',
+  desc:'Deep obsidian charcoal with champagne gold cove lighting, warm upward glides, and classic serif polish.',
+  motion:'Curtain: Vertical wipe · Scroll: Soft glide · Hover: Glowing cove frame · Button: Gold halo sweep',img:'hero',
   swatches:['#121110','#c9a45c','#d9ccb4','#ffd99a'],themeColor:'#121110'},
- {id:'ivory',name:'Ivory Gallery',badge:'Daylight Editorial',best:'Architects & Modern Villas',tag:'Architectural Wipe',
-  desc:'Sunlit limestone and gallery alabaster canvas with deep ink type and warm bronze accents.',
-  motion:'Soft vertical shutter & gentle lift',img:'gallery-cove',
+ {id:'ivory',name:'Ivory Gallery',badge:'Daylight Editorial',best:'Architects & Modern Villas',tag:'Double Shutter',
+  desc:'Bright limestone gallery canvas with crisp ink typography, airy editorial slide reveals, and calm floating cards.',
+  motion:'Curtain: Horizontal shutter · Scroll: Slide-in · Hover: Paper lift · Button: Underline sweep',img:'gallery-cove',
   swatches:['#f6f2eb','#1a1816','#9e6d3b','#e6dccb'],themeColor:'#f6f2eb'},
- {id:'blueprint',name:'Blueprint Studio',badge:'Technical Grid',best:'Offices, Builders & Industry',tag:'Drafting Scanline',
-  desc:'Architectural navy slate layered with fine drafting grid lines and crisp amber engineering cues.',
-  motion:'Scanning drafting grid & blueprint pulse',img:'gallery-office',
+ {id:'blueprint',name:'Blueprint Studio',badge:'Technical CAD',best:'Offices, Builders & Industry',tag:'CAD Scanline',
+  desc:'Architectural slate navy with drafting grid lines, crisp monospace labels, corner reticles, and scan reveals.',
+  motion:'Curtain: CAD scan sweep · Scroll: Inset draw · Hover: Crosshair reticles · Button: Corner brackets',img:'gallery-office',
   swatches:['#0d1824','#e4a45e','#d6e2ec','#16283c'],themeColor:'#0d1824'},
- {id:'terracotta',name:'Terracotta Courtyard',badge:'Venetian Plaster',best:'Boutiques, Cafes & Homes',tag:'Arch Drift Reveal',
-  desc:'Warm limewash sand surfaces, burnt terracotta highlights, and sculpted arched frame geometry.',
-  motion:'Soft arch rise & warm plaster glow',img:'gallery-showroom',
+ {id:'terracotta',name:'Terracotta Courtyard',badge:'Venetian Plaster',best:'Boutiques, Cafes & Homes',tag:'Arch Iris Bloom',
+  desc:'Warm limewash sand and burnt terracotta with rounded arch geometry, organic blur-focus entries, and buoyant lifts.',
+  motion:'Curtain: Iris arch bloom · Scroll: Blur-to-sharp · Hover: Deeper arch curve · Button: Buoyant pill lift',img:'gallery-showroom',
   swatches:['#efe5d8','#a45136','#281c16','#d7b59a'],themeColor:'#efe5d8'},
- {id:'emerald',name:'Emerald Atelier',badge:'Royal Deco',best:'Grand Villas & Banquet Halls',tag:'Spotlight Curtain',
-  desc:'Deep forest emerald and satin brass with double-framed Art Deco borders and sweeping spotlights.',
-  motion:'Sweeping brass light beam & shimmer',img:'gallery-bedroom',
+ {id:'emerald',name:'Emerald Atelier',badge:'Royal Deco',best:'Grand Villas & Banquet Halls',tag:'Velvet Diagonal',
+  desc:'Deep forest emerald and satin brass with Art Deco double frames, sweeping spotlights, and metallic shimmers.',
+  motion:'Curtain: Diagonal split · Scroll: Unmask rise · Hover: Brass beam sweep · Button: Metallic shimmer',img:'gallery-bedroom',
   swatches:['#0d1b16','#d4b56a','#f4efe2','#183027'],themeColor:'#0d1b16'},
- {id:'mono',name:'Monochrome Studio',badge:'Minimalist Bold',best:'Design-Led Commercial Brands',tag:'Kinetic Marquee',
-  desc:'High-contrast gallery black and stark white hairlines with sharp zero-radius geometry and motion ticker.',
-  motion:'Continuous ticker & crisp split wipe',img:'gallery-moldings',
+ {id:'mono',name:'Monochrome Studio',badge:'Brutalist Minimal',best:'Design-Led Commercial Brands',tag:'Split Flash',
+  desc:'Stark black & white editorial sharpness with kinetic marquee ticker, skew-snap scrolls, and hard offset shadows.',
+  motion:'Curtain: Vertical slice · Scroll: Skew-snap · Hover: Color flash invert · Button: Offset shadow jump',img:'gallery-moldings',
   swatches:['#0a0a0a','#ffffff','#9e9e9e','#1b1b1b'],themeColor:'#0a0a0a'}]
 
 const filters=['All','Homes','Offices','Commercial']
@@ -353,7 +353,11 @@ export default function App(){
 
  useEffect(()=>{
   const h=()=>{first.current=false;setPage(getPage());setMenu(false);scrollTo({top:0,behavior:'instant'})}
-  const s=()=>setSolid(scrollY>40)
+  const s=()=>{
+   setSolid(scrollY>40)
+   const h=document.documentElement.scrollHeight-innerHeight
+   document.documentElement.style.setProperty('--prog',h>0?String(Math.min(1,Math.max(0,scrollY/h))):'0')
+  }
   const k=e=>{if(e.key==='Escape')setMenu(false)}
   addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k)
   s()
@@ -372,6 +376,7 @@ export default function App(){
  }
  const quote=(svc='')=>setQSvc(svc)
  return <>
+  <div className="scroll-bar" aria-hidden="true"/>
   <nav className={`${solid||menu?'solid':''} nav-in`.trim()}>
    <a className="logo" href="#/" onClick={()=>setMenu(false)}>{NAME}<small>POP & INTERIORS</small></a>
    <button type="button" className="burger" onClick={()=>setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="main-nav">{menu?<X/>:<Menu/>}</button>
