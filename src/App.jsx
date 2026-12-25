@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef} from 'react'
-import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronDown,ArrowUpRight} from 'lucide-react'
+import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronDown,ArrowUpRight,Palette,Check,Eye} from 'lucide-react'
 
 // Edit these for the real client
 const NAME='Aurum Interiors', PHONE='917676808068', PHONE_DISPLAY='+91 76768 08068'
@@ -8,6 +8,32 @@ const img=name=>`/images/${name}.jpg`
 const BACKUP=img('hero')
 const Pic=({id,alt})=>
  <img src={img(id)} alt={alt} loading="lazy" decoding="async" onError={e=>{e.target.onerror=null;e.target.src=BACKUP}}/>
+
+const designs=[
+ {id:'obsidian',name:'Obsidian Gold',badge:'Current Default',best:'Luxury Homes & Studios',tag:'Warm Cove-Light Curtain',
+  desc:'Deep obsidian charcoal paired with champagne gold hairlines and classic Marcellus serif typography.',
+  motion:'Cove-light hairline curtain & warm glow',img:'hero',
+  swatches:['#121110','#c9a45c','#d9ccb4','#ffd99a'],themeColor:'#121110'},
+ {id:'ivory',name:'Ivory Gallery',badge:'Daylight Editorial',best:'Architects & Modern Villas',tag:'Architectural Wipe',
+  desc:'Sunlit limestone and gallery alabaster canvas with deep ink type and warm bronze accents.',
+  motion:'Soft vertical shutter & gentle lift',img:'gallery-cove',
+  swatches:['#f6f2eb','#1a1816','#9e6d3b','#e6dccb'],themeColor:'#f6f2eb'},
+ {id:'blueprint',name:'Blueprint Studio',badge:'Technical Grid',best:'Offices, Builders & Industry',tag:'Drafting Scanline',
+  desc:'Architectural navy slate layered with fine drafting grid lines and crisp amber engineering cues.',
+  motion:'Scanning drafting grid & blueprint pulse',img:'gallery-office',
+  swatches:['#0d1824','#e4a45e','#d6e2ec','#16283c'],themeColor:'#0d1824'},
+ {id:'terracotta',name:'Terracotta Courtyard',badge:'Venetian Plaster',best:'Boutiques, Cafes & Homes',tag:'Arch Drift Reveal',
+  desc:'Warm limewash sand surfaces, burnt terracotta highlights, and sculpted arched frame geometry.',
+  motion:'Soft arch rise & warm plaster glow',img:'gallery-showroom',
+  swatches:['#efe5d8','#a45136','#281c16','#d7b59a'],themeColor:'#efe5d8'},
+ {id:'emerald',name:'Emerald Atelier',badge:'Royal Deco',best:'Grand Villas & Banquet Halls',tag:'Spotlight Curtain',
+  desc:'Deep forest emerald and satin brass with double-framed Art Deco borders and sweeping spotlights.',
+  motion:'Sweeping brass light beam & shimmer',img:'gallery-bedroom',
+  swatches:['#0d1b16','#d4b56a','#f4efe2','#183027'],themeColor:'#0d1b16'},
+ {id:'mono',name:'Monochrome Studio',badge:'Minimalist Bold',best:'Design-Led Commercial Brands',tag:'Kinetic Marquee',
+  desc:'High-contrast gallery black and stark white hairlines with sharp zero-radius geometry and motion ticker.',
+  motion:'Continuous ticker & crisp split wipe',img:'gallery-moldings',
+  swatches:['#0a0a0a','#ffffff','#9e9e9e','#1b1b1b'],themeColor:'#0a0a0a'}]
 
 const filters=['All','Homes','Offices','Commercial']
 const gallery=[
@@ -61,18 +87,30 @@ const faqs=[
 const spaceTypes=['Home / Apartment','Office / Workspace','Showroom / Retail','Hotel / Restaurant','Factory / Other Industry']
 const stats=[['Pure POP','Gypsum-based finish'],['4 Sectors','Homes to industry'],['6 Services','Slab to final light'],['Free Visit','Site quote via WhatsApp']]
 
-function Intro({done}){
+const getPage=()=>{
+ if(location.hash==='#/services')return'services'
+ if(location.hash==='#/designs')return'designs'
+ return'home'
+}
+const getSavedTheme=()=>{
+ try{
+  const v=localStorage.getItem('aurum-theme')
+  return designs.some(d=>d.id===v)?v:'obsidian'
+ }catch{return'obsidian'}
+}
+
+function Intro({done,label='Plaster of Paris · Ceilings · Light',mode='boot'}){
  useEffect(()=>{
   const reduce=matchMedia?.('(prefers-reduced-motion: reduce)').matches
   if(reduce){done();return}
-  const t=setTimeout(done,1500)
+  const t=setTimeout(done,mode==='switch'?1050:1500)
   return()=>clearTimeout(t)
- },[done])
- return <div className="intro" aria-hidden="true">
+ },[done,mode])
+ return <div className={`intro ${mode==='switch'?'intro-switch':''}`.trim()} aria-hidden="true">
   <div className="intro-mark">
    <span className="intro-word">{NAME}</span>
    <i className="intro-line"/>
-   <span className="intro-sub">Plaster of Paris · Ceilings · Light</span>
+   <span className="intro-sub">{label}</span>
   </div>
  </div>
 }
@@ -86,13 +124,13 @@ function useReveal(key){
   }
   const io=new IntersectionObserver(es=>es.forEach(e=>{
    if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}
-  }),{threshold:.1,rootMargin:'0px 0px -36px 0px'})
+  }),{threshold:.08,rootMargin:'0px 0px -28px 0px'})
   els.forEach(e=>io.observe(e))
   return()=>io.disconnect()
  },[key])
 }
 
-function Quote({close,initialService}){
+function Quote({close,initialService,themeName}){
  const [f,set]=useState({name:'',space:spaceTypes[0],service:initialService||services[0][0],place:''})
  const up=k=>e=>set({...f,[k]:e.target.value})
  useEffect(()=>{
@@ -105,7 +143,7 @@ function Quote({close,initialService}){
  return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="quote-title" onClick={close}>
   <form onClick={e=>e.stopPropagation()} onSubmit={e=>{
    e.preventDefault()
-   const msg=`Hello ${NAME}, I'd like a free POP quote.\nName: ${f.name.trim()}\nSpace: ${f.space}\nService: ${f.service}\nLocation: ${f.place.trim()}`
+   const msg=`Hello ${NAME}, I'd like a free POP quote.\nName: ${f.name.trim()}\nSpace: ${f.space}\nService: ${f.service}\nLocation: ${f.place.trim()}\nPreferred Look: ${themeName}`
    window.open(wa(msg),'_blank','noopener,noreferrer')
    close()
   }}>
@@ -122,6 +160,13 @@ function Quote({close,initialService}){
  </div>
 }
 
+const Marquee=()=>
+ <div className="ticker" aria-hidden="true">
+  <div className="ticker-track">
+   {[0,1].map(k=><span key={k}>Plaster of Paris ✦ False Ceilings ✦ Wall Moldings ✦ Cove Lighting ✦ Corporate Offices ✦ Retail Showrooms ✦ Smooth Painting ✦ </span>)}
+  </div>
+ </div>
+
 const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal" style={{'--d':`${i*70}ms`}}><I/><h3>{t}</h3><p>{d}</p></div>)}</section>
 
 const Faq=()=><section className="faq-sec">
@@ -129,7 +174,7 @@ const Faq=()=><section className="faq-sec">
  <div className="faqs reveal">{faqs.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
 </section>
 
-function Home({quote,intro}){
+function Home({quote,intro,theme}){
  const [cat,setCat]=useState('All')
  const shown=cat==='All'?gallery:gallery.filter(g=>g[3].includes(cat))
  return <>
@@ -148,6 +193,8 @@ function Home({quote,intro}){
     </div>
    </div>
   </header>
+
+  {theme==='mono'&&<Marquee/>}
 
   <section id="sectors" className="sectors-sec">
    <div className="head reveal"><div><span className="eyebrow">Beyond Homes</span><h2>Built for every sector</h2></div><p>From private residences to commercial floors and industrial spaces.</p></div>
@@ -177,7 +224,10 @@ function Home({quote,intro}){
     <h2>The finish is in the details</h2>
     <p>Mixed cleanly from pure white gypsum powder and water, Plaster of Paris lets us sculpt razor-sharp corners, flowing curves, and mirror-smooth ceilings across residential and commercial spaces.</p>
     <ul className="checks">{craftChecks.map(c=><li key={c}><CheckCircle2 size={18}/><span>{c}</span></li>)}</ul>
-    <a className="btn" href="#/services">Explore all 6 services</a>
+    <div className="row">
+     <a className="btn" href="#/services">Explore all 6 services</a>
+     <a className="btn ghost-link" href="#/designs"><Palette size={17}/> Switch website style</a>
+    </div>
    </div>
   </section>
 
@@ -213,13 +263,96 @@ function Services({quote,intro}){return <>
  <Faq/>
 </>}
 
+function Designs({intro,theme,applyTheme}){
+ return <>
+  <header className="page-head designs-head">
+   <div className="bg" style={{backgroundImage:`url(${img('craft-pop')})`}}/>
+   <div className="hero-copy">
+    <span className={intro?'eyebrow enter d1':'eyebrow enter e1'}>Live Style Showcase · 6 Concepts</span>
+    <h1 className={intro?'enter d1':'enter e1'}>Choose the look that fits your brand</h1>
+    <p className={intro?'enter d2':'enter e2'}>Tap any style below to transform this entire website live—complete with custom palette, typography feel, framing geometry, and signature motion.</p>
+   </div>
+  </header>
+
+  <section className="designs-sec">
+   <div className="head reveal">
+    <div><span className="eyebrow">Interactive Concepts</span><h2>One business, six distinct directions</h2></div>
+    <p>Switch live anytime to show your client how each style feels across Home & Services.</p>
+   </div>
+
+   <div className="designs-grid">
+    {designs.map((d,i)=>{
+     const active=theme===d.id
+     return <article key={d.id} className={`dcard dcard-${d.id} reveal ${active?'is-active':''}`.trim()} style={{'--d':`${(i%3)*70}ms`}}>
+      <div className={`dprev pv-${d.id}`} onClick={()=>applyTheme(d.id)} role="button" tabIndex={0} onKeyDown={e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();applyTheme(d.id)}}} aria-label={`Preview ${d.name} design live`}>
+       <img src={img(d.img)} alt={`${d.name} live preview`} loading="lazy" decoding="async"/>
+       <div className="pv-fx" aria-hidden="true"/>
+       <div className="pv-ui" aria-hidden="true">
+        <div className="pv-nav"><b>AURUM</b><span/></div>
+        <div className="pv-copy">
+         <small>{d.tag}</small>
+         <strong>Precision POP Ceilings</strong>
+         <em className="pv-cta">Get Quote</em>
+        </div>
+       </div>
+       <span className="pv-badge">{active?<><Check size={12}/> Active</>:d.badge}</span>
+      </div>
+
+      <div className="dbody">
+       <div className="dtop">
+        <div>
+         <h3>{d.name}</h3>
+         <span className="dbest">{d.best}</span>
+        </div>
+        <div className="swatches" aria-label="Color palette">
+         {d.swatches.map(c=><i key={c} style={{background:c}} title={c}/>)}
+        </div>
+       </div>
+       <p>{d.desc}</p>
+       <div className="dmotion"><Sparkles size={14}/><span>{d.motion}</span></div>
+       <div className="dactions">
+        <button type="button" className={active?'btn gold':'btn'} onClick={()=>applyTheme(d.id,true)}>
+         {active?<><Check size={16}/> Applied Live</>:<><Eye size={16}/> Preview Live</>}
+        </button>
+        <a className="dwa" href={wa(`Hello ${NAME}, I liked the "${d.name}" website design style. Please share details to proceed with this look.`)} target="_blank" rel="noreferrer" aria-label={`Send ${d.name} style on WhatsApp`}>
+         <MessageCircle size={17}/><span>Choose</span>
+        </a>
+       </div>
+      </div>
+     </article>
+    })}
+   </div>
+  </section>
+
+  <section className="points">
+   <div className="reveal"><Palette/><h3>Live switching</h3><p>Every button transforms the full site instantly—colors, borders, accents, and transitions.</p></div>
+   <div className="reveal" style={{'--d':'70ms'}}><Sparkles/><h3>Signature motion</h3><p>Each concept carries its own animation personality, from cove-light wipes to blueprint scans.</p></div>
+   <div className="reveal" style={{'--d':'140ms'}}><Building2/><h3>Sector-matched</h3><p>Pick refined serif gold for homes, drafting slate for offices & industry, or royal emerald for villas.</p></div>
+   <div className="reveal" style={{'--d':'210ms'}}><CheckCircle2/><h3>Ready to ship</h3><p>Your chosen look is saved right in the browser and sends straight to WhatsApp with one tap.</p></div>
+  </section>
+ </>
+}
+
 export default function App(){
- const get=()=>location.hash==='#/services'?'services':'home'
- const [page,setPage]=useState(get),[menu,setMenu]=useState(false),[qSvc,setQSvc]=useState(null),[solid,setSolid]=useState(false),[intro,setIntro]=useState(true)
+ const [page,setPage]=useState(getPage),[menu,setMenu]=useState(false),[qSvc,setQSvc]=useState(null),[solid,setSolid]=useState(false)
+ const [theme,setTheme]=useState(getSavedTheme)
+ const [overlay,setOverlay]=useState({show:true,mode:'boot',label:'Plaster of Paris · Ceilings · Light'})
  const first=useRef(true)
- useReveal(page)
+ const activeDesign=designs.find(d=>d.id===theme)||designs[0]
+
+ useReveal(`${page}-${theme}`)
+
  useEffect(()=>{
-  const h=()=>{first.current=false;setPage(get());setMenu(false);scrollTo({top:0,behavior:'instant'})}
+  const root=document.documentElement
+  if(theme==='obsidian')root.removeAttribute('data-theme')
+  else root.setAttribute('data-theme',theme)
+  const meta=document.querySelector('meta[name="theme-color"]')
+  if(meta)meta.setAttribute('content',activeDesign.themeColor)
+  try{localStorage.setItem('aurum-theme',theme)}catch{}
+ },[theme,activeDesign.themeColor])
+
+ useEffect(()=>{
+  const h=()=>{first.current=false;setPage(getPage());setMenu(false);scrollTo({top:0,behavior:'instant'})}
   const s=()=>setSolid(scrollY>40)
   const k=e=>{if(e.key==='Escape')setMenu(false)}
   addEventListener('hashchange',h);addEventListener('scroll',s,{passive:true});addEventListener('keydown',k)
@@ -230,6 +363,13 @@ export default function App(){
   document.body.style.overflow=menu?'hidden':''
   return()=>{document.body.style.overflow=''}
  },[menu])
+
+ const applyTheme=(id,goHome=false)=>{
+  const next=designs.find(d=>d.id===id)||designs[0]
+  setTheme(next.id)
+  setOverlay({show:true,mode:'switch',label:`${next.name} · ${next.tag}`})
+  if(goHome)setTimeout(()=>{if(location.hash!=='#/'){location.hash='#/'}},280)
+ }
  const quote=(svc='')=>setQSvc(svc)
  return <>
   <nav className={`${solid||menu?'solid':''} nav-in`.trim()}>
@@ -238,11 +378,16 @@ export default function App(){
    <div id="main-nav" className={menu?'links open':'links'}>
     <a className={page==='home'?'on':''} href="#/" onClick={()=>setMenu(false)}>Home</a>
     <a className={page==='services'?'on':''} href="#/services" onClick={()=>setMenu(false)}>Services</a>
+    <a className={page==='designs'?'on':''} href="#/designs" onClick={()=>setMenu(false)}>Designs</a>
     <button className="btn gold small" onClick={()=>{setMenu(false);quote()}}>Get a Quote</button>
    </div>
   </nav>
   {menu&&<div className="backdrop" aria-hidden="true" onClick={()=>setMenu(false)}/>}
-  <main>{page==='home'?<Home quote={quote} intro={first.current}/>:<Services quote={quote} intro={first.current}/>}</main>
+  <main>
+   {page==='home'&&<Home quote={quote} intro={first.current} theme={theme}/>}
+   {page==='services'&&<Services quote={quote} intro={first.current}/>}
+   {page==='designs'&&<Designs intro={first.current} theme={theme} applyTheme={applyTheme}/>}
+  </main>
   <section className="cta reveal">
    <span className="eyebrow">Ready When You Are</span>
    <h2>Planning a home, office, or commercial POP project?</h2>
@@ -254,12 +399,13 @@ export default function App(){
   </section>
   <footer>
    <div><span className="logo">{NAME}</span><p>Plaster of Paris (POP) ceilings, wall designs, painting & lighting for homes, offices, showrooms & industries.</p></div>
-   <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#/services">Services</a></div>
+   <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#/services">Services</a><a href="#/designs">Design Styles</a></div>
    <div><strong className="ft-h">Sectors</strong><span>Homes & Villas</span><span>Corporate Offices</span><span>Showrooms & Industries</span></div>
    <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel" href={wa()} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
   </footer>
+  {theme!=='obsidian'&&page!=='designs'&&<a className="style-chip" href="#/designs"><Palette size={15}/><span>{activeDesign.name}</span></a>}
   <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle/></a>
-  {intro&&<Intro done={()=>setIntro(false)}/>}
-  {qSvc!==null&&<Quote initialService={qSvc} close={()=>setQSvc(null)}/>}
+  {overlay.show&&<Intro key={`${overlay.mode}-${theme}`} mode={overlay.mode} label={overlay.label} done={()=>setOverlay(o=>({...o,show:false}))}/>}
+  {qSvc!==null&&<Quote initialService={qSvc} themeName={activeDesign.name} close={()=>setQSvc(null)}/>}
  </>
 }
