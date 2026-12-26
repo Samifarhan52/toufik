@@ -274,7 +274,7 @@ const Marquee=()=>
   </div>
  </div>
 
-const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot" style={{'--d':`${i*70}ms`}}><I/><h3>{t}</h3><p>{d}</p></div>)}</section>
+const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot pt-card" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><h3>{t}</h3><p>{d}</p></div>)}</section>
 
 const Faq=()=><section className="faq-sec">
  <div className="head reveal"><div><span className="eyebrow">Common Questions</span><h2>Everything about our POP work</h2></div><p>Clear answers before we measure your space.</p></div>
@@ -310,7 +310,7 @@ function Home({quote,intro}){
 
   <section id="sectors" className="sectors-sec">
    <div className="head reveal"><div><span className="eyebrow">Beyond Homes</span><h2>Built for every sector</h2></div><p>From private residences to commercial floors and industrial spaces.</p></div>
-   <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal spot" style={{'--d':`${i*70}ms`}}><I/><h3>{t}</h3><p>{d}</p></div>)}</div>
+   <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal spot" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><h3>{t}</h3><p>{d}</p></div>)}</div>
   </section>
 
   <BeforeAfter quote={quote}/>
@@ -330,6 +330,7 @@ function Home({quote,intro}){
      <figcaption><span className="fig-title">{t}</span><small>View <ArrowUpRight size={14}/></small></figcaption>
     </figure>)}
    </div>
+   <p className="mob-swipe-hint" aria-hidden="true">Swipe to browse {shown.length} designs · Tap any photo to zoom</p>
   </section>
 
   <section className="craft">
@@ -448,6 +449,11 @@ export default function App(){
    <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel" href={wa()} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
   </footer>
   <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle/></a>
+  <div className="mob-dock" aria-label="Quick contact actions">
+   <a className="md-call" href={`tel:+${PHONE}`}><Phone size={17}/><span>Call</span></a>
+   <button type="button" className="md-quote" onClick={()=>quote()}>Free Quote</button>
+   <a className="md-wa" href={wa()} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={19}/></a>
+  </div>
   {intro&&<Intro done={()=>setIntro(false)}/>}
   {quoteData&&<Quote initialService={quoteData.service} initialSpace={quoteData.space} close={()=>setQuoteData(null)}/>}
  </>
