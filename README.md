@@ -1,29 +1,28 @@
-# Aurum Interiors
+# Aurum Interiors — POP & Interiors
 
-Responsive React + Vite landing page for a POP ceiling, painting, and decorative lighting business, with WhatsApp quote integration.
+Final production website for **Aurum Interiors**, showcasing Plaster of Paris (POP) false ceilings, decorative moldings, smooth wall punning, painting, and cove lighting for homes, offices, showrooms, hotels, and industries.
 
-## Local Development
+## Highlights
+
+- **Obsidian Gold Final Design**: Dark luxury palette with champagne-gold accents, `Marcellus` + `Jost` typography, cove-light curtain entry reveal, parallax hero, floating gold dust motes, shimmering headline, liquid-gold sheen buttons, pointer-tracking spotlights, and continuous scroll progress bar.
+- **Interactive Before & After POP Slider**: Two pixel-aligned renovation comparisons (**Living Room** and **Corporate Office**) supporting mouse drag, touch swipe, and keyboard controls, with a subtle auto-demo sweep on scroll.
+- **12-Image Gallery & Lightbox**: Filterable by `All`, `Homes`, `Offices`, and `Commercial`, with full-screen Prev/Next lightbox inspection and one-tap quote requests.
+- **17 Custom POP Images**: Optimized local JPEGs stored in `public/images/` (126–291 KB each) with zero external stock dependencies.
+- **Direct WhatsApp & Call Leads**: Pre-filled WhatsApp quote form and click-to-call actions configured for `+91 76768 08068`.
+
+## Local Development & Build
 
 ```bash
 npm install
 npm run dev
-```
-
-## Production Build
-
-```bash
 npm run build
 npm run preview
 ```
 
 ## Customization
 
-Edit the client details at the top of `src/App.jsx`:
+Edit client details at the top of `src/App.jsx`:
 
 - `NAME` — business name
-- `PHONE` — WhatsApp number in international format (digits only, e.g. `919876543210`)
-- `PHONE_DISPLAY` — formatted phone number shown in the footer
-
-## Deployment (Vercel)
-
-Configured via `vercel.json` with Vite (`dist` output) and SPA fallback rewrites. Connect this repository in Vercel to deploy automatically on push to `main`.
+- `PHONE` — WhatsApp number (international format, digits only)
+- `PHONE_DISPLAY` — formatted phone number displayed on the site
