@@ -1,5 +1,5 @@
 import {useState,useEffect,useRef} from 'react'
-import {Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronDown,ChevronLeft,ChevronRight,ArrowUpRight,MoveHorizontal,Calculator,Clock,ShieldCheck} from 'lucide-react'
+import {Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronLeft,ChevronRight,ArrowUpRight,MoveHorizontal,Calculator,Clock,ShieldCheck} from 'lucide-react'
 
 // Edit these for the real client
 const NAME='Aurum Interiors', PHONE='916360163185', PHONE_DISPLAY='+91 63601 63185'
@@ -324,11 +324,34 @@ const Marquee=()=>
   </div>
  </div>
 
-const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot pt-card" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><div><h3>{t}</h3><p>{d}</p></div></div>)}</section>
+const Points=()=><section className="points-sec">
+ <div className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot pt-card" style={{'--d':`${i*70}ms`}}>
+  <div className="pt-top"><span className="ico-ring"><I/></span><span className="pt-num">0{i+1}</span></div>
+  <h3>{t}</h3><p>{d}</p>
+ </div>)}</div>
+</section>
 
 const Faq=()=><section className="faq-sec">
- <div className="head reveal"><div><span className="eyebrow">Common Questions</span><h2>Everything about our POP work</h2></div><p>Clear answers before we measure your space.</p></div>
- <div className="faqs reveal">{faqs.map(([q,a])=><details key={q}><summary>{q}<ChevronDown size={18}/></summary><p>{a}</p></details>)}</div>
+ <div className="faq-grid">
+  <div className="faq-side reveal">
+   <span className="eyebrow">Common Questions</span>
+   <h2>Everything about our POP work</h2>
+   <p className="faq-lead">Clear, honest answers before we measure your space—whether it’s a home, office, showroom, or commercial hall.</p>
+   <div className="faq-card spot">
+    <span className="faq-card-eye">Need a direct answer?</span>
+    <h3>Talk to our POP specialist</h3>
+    <p>Share a quick photo or floor plan for fast guidance and a free site visit.</p>
+    <div className="faq-actions">
+     <a className="btn wa-btn" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={18}/> WhatsApp Us</a>
+     <a className="btn" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a>
+    </div>
+   </div>
+  </div>
+  <div className="faqs reveal">{faqs.map(([q,a],i)=><details key={q} open={i===0}>
+   <summary><span className="fq-idx">0{i+1}</span><span className="fq-q">{q}</span><span className="fq-plus" aria-hidden="true"/></summary>
+   <p>{a}</p>
+  </details>)}</div>
+ </div>
 </section>
 
 function Home({quote,intro}){
