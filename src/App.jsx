@@ -179,7 +179,7 @@ function Estimator(){
      <span><Clock size={14}/> {days}</span>
      <span><ShieldCheck size={14}/> Free site visit</span>
     </div>
-    <a className="btn wa-btn" href={wa(msg)} target="_blank" rel="noreferrer"><WaIcon size={19}/> Send Estimate on WhatsApp</a>
+    <a className="btn gold" href={wa(msg)} target="_blank" rel="noreferrer"><WaIcon size={18}/> Send Estimate on WhatsApp</a>
     <small className="est-disc">Final pricing confirmed after free laser measurement at your site.</small>
    </div>
   </div>
@@ -311,7 +311,7 @@ function Quote({close,initialService,initialSpace}){
    </div>
    <label>Service needed<select value={f.service} onChange={up('service')}>{services.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
    <label>Area or city<input required enterKeyHint="send" placeholder="Locality, area or city" value={f.place} onChange={up('place')}/></label>
-   <button className="btn wa-btn"><WaIcon size={19}/> Send Request on WhatsApp</button>
+   <button className="btn gold"><WaIcon size={18}/> Send Request on WhatsApp</button>
    <a className="modal-call" href={`tel:+${PHONE}`}><Phone size={15}/> Or call directly: {PHONE_DISPLAY}</a>
   </form>
  </div>
@@ -342,8 +342,8 @@ const Faq=()=><section className="faq-sec">
     <h3>Talk to our POP specialist</h3>
     <p>Share a quick photo or floor plan for fast guidance and a free site visit.</p>
     <div className="faq-actions">
-     <a className="btn wa-btn" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={18}/> WhatsApp Us</a>
-     <a className="btn" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a>
+     <a className="btn gold" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={17}/> WhatsApp Us</a>
+     <a className="btn" href={`tel:+${PHONE}`}><Phone size={15}/> {PHONE_DISPLAY}</a>
     </div>
    </div>
   </div>
@@ -383,7 +383,10 @@ function Home({quote,intro}){
 
   <section id="sectors" className="sectors-sec">
    <div className="head reveal"><div><span className="eyebrow">Beyond Homes</span><h2>Built for every sector</h2></div><p>From private residences to commercial floors and industrial spaces.</p></div>
-   <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal spot" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><h3>{t}</h3><p>{d}</p></div>)}</div>
+   <div className="sectors">{sectors.map(([I,t,d],i)=><div key={t} className="sector reveal spot" style={{'--d':`${i*70}ms`}}>
+    <div className="pt-top"><span className="ico-ring"><I/></span><span className="pt-num">0{i+1}</span></div>
+    <h3>{t}</h3><p>{d}</p>
+   </div>)}</div>
   </section>
 
   <BeforeAfter quote={quote}/>
@@ -442,7 +445,7 @@ function Services({quote,intro}){return <>
   </div>
  </header>
  <section className="services">{services.map(([t,d,id,items],i)=><article key={t} className="reveal spot" style={{'--d':`${(i%3)*70}ms`}}>
-  <div className="shot"><Pic id={id} alt={t}/></div>
+  <div className="shot"><Pic id={id} alt={t}/><i className="corners" aria-hidden="true"/><span className="tag">0{i+1}</span></div>
   <div className="info">
    <h2>{t}</h2>
    <p>{d}</p>
@@ -520,10 +523,13 @@ export default function App(){
    </div>
   </section>
   <footer>
-   <div><span className="logo">{NAME}</span><p>Plaster of Paris (POP) ceilings, wall designs, painting &amp; lighting for homes, offices, showrooms &amp; industries.</p></div>
-   <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#before-after" onClick={e=>jump(e,'before-after')}>Before &amp; After</a><a href="#estimator" onClick={e=>jump(e,'estimator')}>Quick Estimate</a><a href="#/services">Services</a></div>
-   <div><strong className="ft-h">Sectors</strong><span>Homes &amp; Villas</span><span>Corporate Offices</span><span>Showrooms &amp; Industries</span></div>
-   <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel wa-link" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={17}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
+   <span className="ft-watermark" aria-hidden="true">{NAME}</span>
+   <div className="ft-grid">
+    <div><span className="logo">{NAME}</span><p>Plaster of Paris (POP) ceilings, wall designs, painting &amp; lighting for homes, offices, showrooms &amp; industries.</p></div>
+    <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#before-after" onClick={e=>jump(e,'before-after')}>Before &amp; After</a><a href="#estimator" onClick={e=>jump(e,'estimator')}>Quick Estimate</a><a href="#/services">Services</a></div>
+    <div><strong className="ft-h">Sectors</strong><span>Homes &amp; Villas</span><span>Corporate Offices</span><span>Showrooms &amp; Industries</span></div>
+    <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel wa-link" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={17}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
+   </div>
   </footer>
   <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><WaIcon size={30}/></a>
   <div className="mob-dock" aria-label="Quick contact actions">
