@@ -1,11 +1,20 @@
 import {useState,useEffect,useRef} from 'react'
-import {MessageCircle,Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronDown,ChevronLeft,ChevronRight,ArrowUpRight,MoveHorizontal} from 'lucide-react'
+import {Menu,X,Phone,Wrench,CheckCircle2,Sparkles,Gem,Home as HomeIcon,Building2,Store,Factory,ChevronDown,ChevronLeft,ChevronRight,ArrowUpRight,MoveHorizontal,Calculator,Clock,ShieldCheck} from 'lucide-react'
 
 // Edit these for the real client
-const NAME='Aurum Interiors', PHONE='917676808068', PHONE_DISPLAY='+91 76768 08068'
-const wa=(t='Hello Aurum Interiors, I would like a free POP site visit and quote.')=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`
+const NAME='Aurum Interiors', PHONE='916360163185', PHONE_DISPLAY='+91 63601 63185'
+const DEFAULT_WA_MSG=`Hello ${NAME},\n\nI visited your website and would like to inquire about your Plaster of Paris (POP) ceiling, wall design, painting, and lighting services.\n\nCould you please share more details and arrange a free site visit & quotation?\n\nThank you!`
+const wa=(t=DEFAULT_WA_MSG)=>`https://wa.me/${PHONE}?text=${encodeURIComponent(t)}`
 const img=name=>`/images/${name}.jpg`
 const BACKUP=img('hero')
+
+// Official WhatsApp brand icon
+const WaIcon=({size=22})=>(
+ <svg width={size} height={size} viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+  <path d="M16.01 3C8.83 3 3 8.83 3 16.01c0 2.29.6 4.53 1.74 6.5L3 29l6.68-1.75a12.97 12.97 0 0 0 6.33 1.62h.01C23.18 28.87 29 23.04 29 15.86 29 8.83 23.18 3 16.01 3Zm0 23.67h-.01a10.7 10.7 0 0 1-5.46-1.5l-.39-.23-3.96 1.04 1.06-3.86-.25-.4a10.73 10.73 0 0 1-1.64-5.71c0-5.93 4.82-10.75 10.76-10.75 2.87 0 5.57 1.12 7.6 3.15a10.67 10.67 0 0 1 3.15 7.6c0 5.93-4.82 10.66-10.86 10.66Zm5.9-8.04c-.32-.16-1.91-.94-2.2-1.05-.3-.11-.51-.16-.73.16-.22.32-.84 1.05-1.03 1.27-.19.22-.38.24-.7.08-.32-.16-1.36-.5-2.6-1.6-.96-.86-1.61-1.92-1.8-2.24-.19-.32-.02-.5.14-.66.15-.15.32-.38.49-.57.16-.19.21-.32.32-.54.11-.22.05-.41-.03-.57-.08-.16-.73-1.76-1-2.41-.26-.63-.53-.55-.73-.56h-.62c-.22 0-.57.08-.87.41-.3.32-1.14 1.11-1.14 2.71s1.16 3.14 1.33 3.36c.16.22 2.29 3.5 5.55 4.9.77.33 1.38.53 1.85.68.78.25 1.48.21 2.04.13.62-.09 1.91-.78 2.18-1.54.27-.76.27-1.41.19-1.54-.08-.14-.3-.22-.62-.38Z"/>
+ </svg>
+)
+
 const Pic=({id,alt})=>
  <img src={img(id)} alt={alt} loading="lazy" decoding="async" onError={e=>{e.target.onerror=null;e.target.src=BACKUP}}/>
 
@@ -28,17 +37,22 @@ const transformations=[
  {id:'living',tab:'Living Room',title:'Raw Slab to Luxury Tray Ceiling & Moldings',
   before:'ba-living-before',after:'ba-living-after',service:'POP False Ceilings',
   space:'Home / Apartment',
-  desc:'Exposed ceiling conduits and bare cement walls transformed into a seamless stepped POP tray ceiling, glowing champagne-gold coves, smooth wall punning, wainscot moldings, and marble flooring.'},
+  desc:'Exposed ceiling conduits and bare cement walls transformed into a stepped POP tray ceiling, glowing champagne-gold coves, smooth wall punning, wainscot moldings, and marble flooring.'},
  {id:'office',tab:'Corporate Office',title:'Bare Commercial Floor to Executive POP Bays',
   before:'ba-office-before',after:'ba-office-after',service:'Commercial & Industrial POP',
   space:'Office / Workspace',
-  desc:'Open raw concrete slab and galvanized cable trays converted into razor-sharp commercial POP drop bays, recessed linear LED profiles, smooth painted columns, and warm executive polish.'}]
+  desc:'Open raw concrete slab and cable trays converted into razor-sharp commercial POP drop bays, recessed linear LED profiles, smooth painted columns, and warm executive polish.'}]
+
+const estTiers=[
+ {id:'flat',label:'Flat POP',full:'Clean Flat / Basic POP',min:75,max:95,note:'Level GI-framed false ceiling with crisp joints'},
+ {id:'cove',label:'Tray & Cove',full:'Tray & Cove Lighting',min:105,max:135,note:'Multi-layer trays with hidden LED cove channels'},
+ {id:'designer',label:'Designer + Paint',full:'Designer Moldings + Painting',min:145,max:195,note:'Custom moldings, arches, punning & finishing coat'}]
 
 const sectors=[
  [HomeIcon,'Homes & Villas','Living rooms, bedrooms, kitchens, pooja rooms, arches & fluted TV walls.'],
- [Building2,'Corporate Offices','Workstations, boardrooms, reception lobbies & clean false ceiling grids.'],
+ [Building2,'Corporate Offices','Workstations, boardrooms, reception lobbies & clean drop ceiling grids.'],
  [Store,'Showrooms & Retail','Boutiques, jewelry stores, auto showrooms & spotlight display ceilings.'],
- [Factory,'Hotels & Industries','Banquet halls, restaurants, clinics, schools & large-span commercial interiors.']]
+ [Factory,'Hotels & Industries','Banquet halls, restaurants, clinics, schools & large commercial spans.']]
 
 const services=[
  ['POP False Ceilings','Custom-cast Plaster of Paris ceilings built on rigid GI framing for level, crack-resistant results.','service-worker',['Single & multi-layer tray designs','Curved, circular & coffered ceilings','Clean AC vent & curtain pelmet recesses']],
@@ -49,16 +63,16 @@ const services=[
  ['Commercial & Industrial POP','Scalable teams equipped for large-area false ceilings, lobbies, clinics, and fast-track handovers.','gallery-office',['High-speed framing & gang casting','Offices, showrooms, hospitals & halls','Schedule-committed turnkey execution']]]
 
 const process=[
- ['01','Site Visit & Measurement','Free inspection of ceiling height, wiring lines, beams, and space requirements.'],
- ['02','Design & Clear Estimate','Practical POP layout options with transparent material and labor pricing.'],
- ['03','Framing & POP Casting','Sturdy GI channels, wire mesh, pure Plaster of Paris casting, and crisp edges.'],
- ['04','Lights, Paint & Handover','Lighting cutouts, priming, finishing coat, and a spotless site on delivery.']]
+ ['01','Site Visit','Free measurement of ceiling height, wiring & layout.'],
+ ['02','Design & Quote','Clear POP design options with transparent pricing.'],
+ ['03','GI Frame & POP','Sturdy channels, wire mesh & pure POP casting.'],
+ ['04','Paint & Lights','Clean finish coat, light cutouts & spotless handover.']]
 
 const points=[
- [Wrench,'Fully equipped','Complete GI framing, mixing, laser-leveling & finishing gear.'],
- [CheckCircle2,'End-to-end execution','From bare slab to POP, painting, and final lights under one team.'],
- [Sparkles,'Clean workmanship','Protected floors, sharp corners, and neat daily housekeeping.'],
- [Gem,'Pure POP quality','Grade-one Plaster of Paris for smooth, long-lasting strength.']]
+ [Wrench,'Fully Equipped','Complete GI framing, laser-leveling & finishing tools.'],
+ [CheckCircle2,'Start to Finish','Bare slab to POP, painting & lights under one team.'],
+ [Sparkles,'Clean Execution','Masked floors, sharp edges & neat daily cleanup.'],
+ [Gem,'Pure POP Grade','Smooth, crack-resistant Plaster of Paris strength.']]
 
 const craftChecks=[
  'Pure Plaster of Paris — smooth, seamless & joint-free',
@@ -73,12 +87,11 @@ const faqs=[
  ['How do I get an accurate quotation?','Click "Get a Free Quote" and send your name, space type, service, and location on WhatsApp. We arrange a free site measurement and share a clear estimate.']]
 
 const spaceTypes=['Home / Apartment','Office / Workspace','Showroom / Retail','Hotel / Restaurant','Factory / Other Industry']
-const stats=[['Pure POP','Gypsum-based finish'],['12+ Styles','Residential to banquet'],['6 Services','Slab to final light'],['Free Visit','Site quote via WhatsApp']]
+const stats=[['Pure POP','Gypsum finish'],['12+ Styles','Home to banquet'],['6 Services','Slab to light'],['Free Visit','Instant quote']]
+const inr=n=>`₹${Math.round(n).toLocaleString('en-IN')}`
 
-// Floating ambient gold dust motes (pure CSS GPU transforms)
 const Motes=()=><div className="motes" aria-hidden="true">{Array.from({length:14},(_,i)=><i key={i} style={{'--x':`${(i*7.3+4)%96}%`,'--s':`${2+(i%3)}px`,'--t':`${10+(i%5)*3}s`,'--dl':`-${i*1.3}s`}}/>)}</div>
 
-// Ref-backed callback prevents scroll re-renders from restarting the curtain timer
 function Intro({done}){
  const doneRef=useRef(done)
  doneRef.current=done
@@ -128,6 +141,51 @@ function useReveal(key){
  },[key])
 }
 
+function Estimator(){
+ const [space,setSpace]=useState('Home')
+ const [tier,setTier]=useState(1)
+ const [area,setArea]=useState(450)
+ const t=estTiers[tier]
+ const adj=space==='Home'?1:0.94
+ const lo=area*t.min*adj, hi=area*t.max*adj
+ const days=area<=300?'2–4 days':area<=800?'4–7 days':area<=2000?'1–2 weeks':'2–4 weeks'
+ const msg=`Hello ${NAME},\n\nI used the Quick Estimate Calculator on your website and would like to schedule a free site visit.\n\n• Space Type: ${space}\n• Estimated Area: ${area} sq. ft.\n• Finish Style: ${t.full}\n• Indicative Range: ${inr(lo)} – ${inr(hi)}\n• Approx. Timeline: ${days}\n\nPlease share your availability for a final measurement & quotation. Thank you!`
+ return <section id="estimator" className="est-sec">
+  <div className="head reveal">
+   <div><span className="eyebrow">Instant Calculator</span><h2>Quick POP Estimate</h2></div>
+   <p>Slide your area for an instant indicative range before a free site visit.</p>
+  </div>
+  <div className="est-card reveal spot">
+   <div className="est-controls">
+    <div className="est-group">
+     <span className="est-lbl">Space Type</span>
+     <div className="seg">{['Home','Office','Commercial'].map(s=><button key={s} type="button" className={space===s?'seg-btn on':'seg-btn'} onClick={()=>setSpace(s)}>{s}</button>)}</div>
+    </div>
+    <div className="est-group">
+     <span className="est-lbl">POP Finish Style</span>
+     <div className="seg">{estTiers.map((et,i)=><button key={et.id} type="button" className={tier===i?'seg-btn on':'seg-btn'} onClick={()=>setTier(i)}>{et.label}</button>)}</div>
+     <small className="est-note">{t.note}</small>
+    </div>
+    <div className="est-group">
+     <div className="est-row-lbl"><span className="est-lbl">Approx. Ceiling / Wall Area</span><strong>{area.toLocaleString('en-IN')} sq. ft.</strong></div>
+     <input type="range" className="est-slider" min="100" max="3000" step="50" value={area} onChange={e=>setArea(Number(e.target.value))} aria-label="Area in square feet"/>
+     <div className="est-scale"><span>100 sq. ft.</span><span>1,500 sq. ft.</span><span>3,000 sq. ft.</span></div>
+    </div>
+   </div>
+   <div className="est-result">
+    <span className="est-tag"><Calculator size={14}/> Indicative Estimate</span>
+    <div className="est-price">{inr(lo)} <span>–</span> {inr(hi)}</div>
+    <div className="est-meta">
+     <span><Clock size={14}/> {days}</span>
+     <span><ShieldCheck size={14}/> Free site visit</span>
+    </div>
+    <a className="btn wa-btn" href={wa(msg)} target="_blank" rel="noreferrer"><WaIcon size={19}/> Send Estimate on WhatsApp</a>
+    <small className="est-disc">Final pricing confirmed after free laser measurement at your site.</small>
+   </div>
+  </div>
+ </section>
+}
+
 function BeforeAfter({quote}){
  const [active,setActive]=useState(0)
  const [pos,setPos]=useState(50)
@@ -136,26 +194,20 @@ function BeforeAfter({quote}){
  const boxRef=useRef(null)
  const item=transformations[active]
 
- // Subtle one-time sweep demo when slider scrolls into view
  useEffect(()=>{
   const el=boxRef.current
   if(!el||hinted||matchMedia?.('(prefers-reduced-motion: reduce)').matches||!('IntersectionObserver' in window))return
   let raf=0, timer=0
   const io=new IntersectionObserver(([e])=>{
    if(!e.isIntersecting)return
-   io.disconnect()
-   setHinted(true)
-   const start=performance.now()
-   const dur=1900
+   io.disconnect();setHinted(true)
+   const start=performance.now(), dur=1900
    const anim=now=>{
     if(touched.current)return
     const p=Math.min(1,(now-start)/dur)
-    const v=p<.33?50-(24*Math.sin((p/.33)*Math.PI/2))
-     :p<.7?26+(48*Math.sin(((p-.33)/.37)*Math.PI/2))
-     :74-(24*Math.sin(((p-.7)/.3)*Math.PI/2))
+    const v=p<.33?50-(24*Math.sin((p/.33)*Math.PI/2)):p<.7?26+(48*Math.sin(((p-.33)/.37)*Math.PI/2)):74-(24*Math.sin(((p-.7)/.3)*Math.PI/2))
     setPos(v)
-    if(p<1)raf=requestAnimationFrame(anim)
-    else setPos(50)
+    if(p<1)raf=requestAnimationFrame(anim);else setPos(50)
    }
    timer=setTimeout(()=>{if(!touched.current)raf=requestAnimationFrame(anim)},300)
   },{threshold:.35})
@@ -188,10 +240,7 @@ function BeforeAfter({quote}){
      onChange={e=>{touched.current=true;setPos(Number(e.target.value))}}/>
    </div>
    <div className="ba-meta">
-    <div>
-     <h3>{item.title}</h3>
-     <p>{item.desc}</p>
-    </div>
+    <div><h3>{item.title}</h3><p>{item.desc}</p></div>
     <button className="btn gold" onClick={()=>quote(item.service,item.space)}>Book this look <ArrowUpRight size={16}/></button>
    </div>
   </div>
@@ -225,10 +274,7 @@ function Lightbox({items,index,setIndex,close,quote}){
     <button type="button" className="lb-nav lb-next" aria-label="Next image" onClick={()=>setIndex((index+1)%items.length)}><ChevronRight/></button>
    </div>
    <div className="lb-bar">
-    <div>
-     <span className="eyebrow lb-eye">{badge} · {index+1} / {items.length}</span>
-     <h3>{t}</h3>
-    </div>
+    <div><span className="eyebrow lb-eye">{badge} · {index+1} / {items.length}</span><h3>{t}</h3></div>
     <button className="btn gold" onClick={()=>{close();quote(svc)}}>Quote this design <ArrowUpRight size={16}/></button>
    </div>
   </div>
@@ -236,7 +282,7 @@ function Lightbox({items,index,setIndex,close,quote}){
 }
 
 function Quote({close,initialService,initialSpace}){
- const [f,set]=useState({name:'',space:initialSpace||spaceTypes[0],service:initialService||services[0][0],place:''})
+ const [f,set]=useState({name:'',space:initialSpace||spaceTypes[0],service:initialService||services[0][0],area:'',place:''})
  const up=k=>e=>set({...f,[k]:e.target.value})
  const closeRef=useRef(close)
  closeRef.current=close
@@ -250,18 +296,22 @@ function Quote({close,initialService,initialSpace}){
  return <div className="modal" role="dialog" aria-modal="true" aria-labelledby="quote-title" onClick={close}>
   <form onClick={e=>e.stopPropagation()} onSubmit={e=>{
    e.preventDefault()
-   const msg=`Hello ${NAME}, I'd like a free POP quote.\nName: ${f.name.trim()}\nSpace: ${f.space}\nService: ${f.service}\nLocation: ${f.place.trim()}`
+   const areaLine=f.area.trim()?`\n• Approx. Area: ${f.area.trim()} sq. ft.`:''
+   const msg=`Hello ${NAME},\n\nI would like to request a free site visit & quotation for my project.\n\n• Name: ${f.name.trim()}\n• Space Type: ${f.space}\n• Service Required: ${f.service}${areaLine}\n• Location: ${f.place.trim()}\n\nLooking forward to hearing from you. Thank you!`
    window.open(wa(msg),'_blank','noopener,noreferrer')
    close()
   }}>
    <button type="button" className="x" onClick={close} aria-label="Close"><X/></button>
    <span className="eyebrow modal-eye">Free Site Measurement</span>
-   <h3 id="quote-title">Get a free quote</h3>
+   <h3 id="quote-title">Request a free quote</h3>
    <label>Your name<input required autoComplete="name" enterKeyHint="next" placeholder="Your full name" value={f.name} onChange={up('name')}/></label>
-   <label>Space type<select value={f.space} onChange={up('space')}>{spaceTypes.map(s=><option key={s}>{s}</option>)}</select></label>
+   <div className="f-row">
+    <label>Space type<select value={f.space} onChange={up('space')}>{spaceTypes.map(s=><option key={s}>{s}</option>)}</select></label>
+    <label>Area (optional)<input inputMode="numeric" placeholder="e.g. 500 sq.ft" value={f.area} onChange={up('area')}/></label>
+   </div>
    <label>Service needed<select value={f.service} onChange={up('service')}>{services.map(s=><option key={s[0]}>{s[0]}</option>)}</select></label>
-   <label>Area or city<input required enterKeyHint="send" placeholder="Area, locality or city" value={f.place} onChange={up('place')}/></label>
-   <button className="btn gold">Send on WhatsApp</button>
+   <label>Area or city<input required enterKeyHint="send" placeholder="Locality, area or city" value={f.place} onChange={up('place')}/></label>
+   <button className="btn wa-btn"><WaIcon size={19}/> Send Request on WhatsApp</button>
    <a className="modal-call" href={`tel:+${PHONE}`}><Phone size={15}/> Or call directly: {PHONE_DISPLAY}</a>
   </form>
  </div>
@@ -274,7 +324,7 @@ const Marquee=()=>
   </div>
  </div>
 
-const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot pt-card" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><h3>{t}</h3><p>{d}</p></div>)}</section>
+const Points=()=><section className="points">{points.map(([I,t,d],i)=><div key={t} className="reveal spot pt-card" style={{'--d':`${i*70}ms`}}><span className="ico-ring"><I/></span><div><h3>{t}</h3><p>{d}</p></div></div>)}</section>
 
 const Faq=()=><section className="faq-sec">
  <div className="head reveal"><div><span className="eyebrow">Common Questions</span><h2>Everything about our POP work</h2></div><p>Clear answers before we measure your space.</p></div>
@@ -333,6 +383,8 @@ function Home({quote,intro}){
    <p className="mob-swipe-hint" aria-hidden="true">Swipe to browse {shown.length} designs · Tap any photo to zoom</p>
   </section>
 
+  <Estimator/>
+
   <section className="craft">
    <div className="frame reveal"><Pic id="craft-pop" alt="Smooth Plaster of Paris ceiling finish"/></div>
    <div className="craft-copy reveal" style={{'--d':'110ms'}}>
@@ -346,7 +398,7 @@ function Home({quote,intro}){
 
   <section id="process" className="process-sec">
    <div className="head reveal"><div><span className="eyebrow">How We Work</span><h2>Four clean steps to handover</h2></div><p>Clear scheduling, honest pricing, and zero guesswork.</p></div>
-   <div className="steps">{process.map(([n,t,d],i)=><div key={n} className="step reveal spot" style={{'--d':`${i*70}ms`}}><span className="num">{n}</span><h3>{t}</h3><p>{d}</p></div>)}</div>
+   <div className="steps">{process.map(([n,t,d],i)=><div key={n} className="step reveal spot" style={{'--d':`${i*70}ms`}}><span className="num">{n}</span><div className="step-txt"><h3>{t}</h3><p>{d}</p></div></div>)}</div>
   </section>
 
   <Points/>
@@ -375,6 +427,7 @@ function Services({quote,intro}){return <>
    <button className="link" onClick={()=>quote(t)}>Get a quote for {t} <ArrowUpRight size={15}/></button>
   </div>
  </article>)}</section>
+ <Estimator/>
  <Points/>
  <Faq/>
 </>}
@@ -413,10 +466,10 @@ export default function App(){
  },[menu])
 
  const quote=(service='',space='')=>setQuoteData({service,space})
- const jumpBA=e=>{
+ const jump=(e,id)=>{
   e.preventDefault();setMenu(false)
-  if(page!=='home'){location.hash='#/';setTimeout(()=>document.getElementById('before-after')?.scrollIntoView({behavior:'smooth'}),80)}
-  else document.getElementById('before-after')?.scrollIntoView({behavior:'smooth'})
+  if(page!=='home'){location.hash='#/';setTimeout(()=>document.getElementById(id)?.scrollIntoView({behavior:'smooth'}),90)}
+  else document.getElementById(id)?.scrollIntoView({behavior:'smooth'})
  }
  return <>
   <div className="scroll-bar" aria-hidden="true"/>
@@ -425,7 +478,8 @@ export default function App(){
    <button type="button" className="burger" onClick={()=>setMenu(!menu)} aria-label="Menu" aria-expanded={menu} aria-controls="main-nav">{menu?<X/>:<Menu/>}</button>
    <div id="main-nav" className={menu?'links open':'links'}>
     <a className={page==='home'?'on':''} href="#/" onClick={()=>setMenu(false)}>Home</a>
-    <a href="#before-after" onClick={jumpBA}>Before &amp; After</a>
+    <a href="#before-after" onClick={e=>jump(e,'before-after')}>Before &amp; After</a>
+    <a href="#estimator" onClick={e=>jump(e,'estimator')}>Estimate</a>
     <a className={page==='services'?'on':''} href="#/services" onClick={()=>setMenu(false)}>Services</a>
     <button className="btn gold small" onClick={()=>{setMenu(false);quote()}}>Get a Quote</button>
    </div>
@@ -444,15 +498,15 @@ export default function App(){
   </section>
   <footer>
    <div><span className="logo">{NAME}</span><p>Plaster of Paris (POP) ceilings, wall designs, painting &amp; lighting for homes, offices, showrooms &amp; industries.</p></div>
-   <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#before-after" onClick={jumpBA}>Before &amp; After</a><a href="#/services">Services</a></div>
+   <div><strong className="ft-h">Explore</strong><a href="#/">Home</a><a href="#before-after" onClick={e=>jump(e,'before-after')}>Before &amp; After</a><a href="#estimator" onClick={e=>jump(e,'estimator')}>Quick Estimate</a><a href="#/services">Services</a></div>
    <div><strong className="ft-h">Sectors</strong><span>Homes &amp; Villas</span><span>Corporate Offices</span><span>Showrooms &amp; Industries</span></div>
-   <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel" href={wa()} target="_blank" rel="noreferrer"><MessageCircle size={16}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
+   <div><strong className="ft-h">Contact</strong><a className="tel" href={`tel:+${PHONE}`}><Phone size={16}/> {PHONE_DISPLAY}</a><a className="tel wa-link" href={wa()} target="_blank" rel="noreferrer"><WaIcon size={17}/> WhatsApp Quote</a><small>© {new Date().getFullYear()} {NAME}</small></div>
   </footer>
-  <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><MessageCircle/></a>
+  <a className="wa" href={wa()} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><WaIcon size={30}/></a>
   <div className="mob-dock" aria-label="Quick contact actions">
-   <a className="md-call" href={`tel:+${PHONE}`}><Phone size={17}/><span>Call</span></a>
+   <a className="md-call" href={`tel:+${PHONE}`}><Phone size={16}/><span>Call</span></a>
    <button type="button" className="md-quote" onClick={()=>quote()}>Free Quote</button>
-   <a className="md-wa" href={wa()} target="_blank" rel="noreferrer" aria-label="WhatsApp"><MessageCircle size={19}/></a>
+   <a className="md-wa" href={wa()} target="_blank" rel="noreferrer" aria-label="WhatsApp"><WaIcon size={23}/></a>
   </div>
   {intro&&<Intro done={()=>setIntro(false)}/>}
   {quoteData&&<Quote initialService={quoteData.service} initialSpace={quoteData.space} close={()=>setQuoteData(null)}/>}

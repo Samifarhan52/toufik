@@ -8,7 +8,7 @@ Final production website for **Aurum Interiors**, showcasing Plaster of Paris (P
 - **Interactive Before & After POP Slider**: Two pixel-aligned renovation comparisons (**Living Room** and **Corporate Office**) supporting mouse drag, touch swipe, and keyboard controls, with a subtle auto-demo sweep on scroll.
 - **12-Image Gallery & Lightbox**: Filterable by `All`, `Homes`, `Offices`, and `Commercial`, with full-screen Prev/Next lightbox inspection and one-tap quote requests.
 - **17 Custom POP Images**: Optimized local JPEGs stored in `public/images/` (126–291 KB each) with zero external stock dependencies.
-- **Direct WhatsApp & Call Leads**: Pre-filled WhatsApp quote form and click-to-call actions configured for `+91 76768 08068`.
+- **Direct WhatsApp & Call Leads**: Official WhatsApp integration, structured quote form, interactive POP Quick Estimator, and click-to-call actions configured for `+91 63601 63185`.
 
 ## Local Development & Build
 
